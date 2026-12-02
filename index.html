@@ -84,6 +84,16 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
     <p class="muted" id="l-code" hidden></p>
   </section>
 
+  <!-- اختيار باسورد: من رسالة الدعوة أو نسيت الباسورد -->
+  <section class="scr" id="v-pass" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip">باسورد جديد</span></div>
+    <p class="muted" style="margin:0">اختار الباسورد اللي هتدخل بيه بعد كده.</p>
+    <label>الباسورد<input id="pw1" type="password" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتبه تاني<input id="pw2" type="password" autocomplete="new-password" dir="ltr"></label>
+    <div class="err" id="pw-err" hidden></div>
+    <button class="btn" id="pw-go">حفظ الباسورد</button>
+  </section>
+
   <!-- الرئيسية: مسح -->
   <section class="scr" id="v-home" hidden>
     <div class="ptop"><span>البداية</span><span class="chip">امسح الكارت</span></div>
@@ -173,7 +183,7 @@ function demoClient() {
   };
 }
 const $ = id => document.getElementById(id);
-const views = ['v-login','v-home','v-wait','v-scan','v-fail'];
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail'];
 const show = v => views.forEach(x => $(x).hidden = x !== v);
 const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
 const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
@@ -189,8 +199,14 @@ function toEmail(id) {
   return id;
 }
 
+// لينك الدعوة أو استرجاع الباسورد بيرجع بـ type في الـhash
+const authType = (location.hash.match(/type=([a-z_]+)/) || [])[1];
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
+  if (session && (authType === 'invite' || authType === 'recovery')) {
+    history.replaceState(null, '', location.pathname + location.search);
+    return show('v-pass');
+  }
   if (!session) {
     show('v-login');
     if (pendingCode) { $('l-code').textContent = 'بعد الدخول هنسجّل بصمة الكود ' + pendingCode; $('l-code').hidden = false; }
@@ -209,6 +225,17 @@ $('l-go').onclick = async () => {
   const { error } = await sb.auth.signInWithPassword({ email: toEmail($('l-id').value), password: $('l-pw').value });
   $('l-go').disabled = false;
   if (error) return err('l-err', error.message.includes('Invalid') ? 'الإيميل أو الباسورد غلط' : cleanMsg(error));
+  boot();
+};
+$('pw-go').onclick = async () => {
+  err('pw-err');
+  const a = $('pw1').value, b = $('pw2').value;
+  if (a.length < 8) return err('pw-err', 'الباسورد لازم يبقى 8 حروف أو أرقام على الأقل');
+  if (a !== b) return err('pw-err', 'الباسوردين مش زي بعض');
+  $('pw-go').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a });
+  $('pw-go').disabled = false;
+  if (error) return err('pw-err', cleanMsg(error));
   boot();
 };
 $('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('l-go').click(); });
