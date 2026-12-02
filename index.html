@@ -63,6 +63,29 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 #reader{width:100%;border-radius:14px;overflow:hidden;background:#000}
 .muted{color:var(--muted);font-size:13px}
 .row{display:flex;gap:8px}.row input{flex:1;width:auto}.row button{flex:none;width:92px}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{background:transparent;color:var(--muted);padding:9px;font-size:14px;border-radius:10px}
+.tabs button.on{background:var(--accent-soft);color:var(--accent)}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.filters label{font-size:11px}.filters select,.filters input{padding:8px 10px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpis div{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column}
+.kpis b{font-family:var(--fd);font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.kpis span{font-size:11px;color:var(--muted)}
+.kpis .k-good b{color:var(--good)}.kpis .k-warn b{color:var(--warn)}.kpis .k-crit b{color:var(--crit)}
+.rs{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.trip{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.trip .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trip .h strong{font-size:15px;color:var(--fg)}
+.trip .m{color:var(--muted)}.trip .m b{color:var(--fg);font-weight:600}
+.trip .why{color:var(--fg)}
+.trip a{color:var(--accent);font-weight:600;text-decoration:none;margin-inline-end:10px}
+.trip .edit{display:flex;flex-direction:column;gap:6px;margin-top:6px;border-top:1px dashed var(--line);padding-top:8px}
+.trip .edit .row input{width:auto}
+.mini{width:auto;padding:6px 12px;font-size:13px}
+.btn3{background:transparent;border:1px solid var(--warn);color:var(--warn);font-weight:600}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (min-width:760px){.wrap.wide{max-width:900px}.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
+.list{display:flex;flex-direction:column;gap:8px}
 [hidden]{display:none!important}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
@@ -82,6 +105,24 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
     <div class="err" id="l-err" hidden></div>
     <button class="btn" id="l-go">دخول</button>
     <p class="muted" id="l-code" hidden></p>
+  </section>
+
+  <!-- تبديل بين البصمة والحركة (للحركة والأدمن) -->
+  <div class="tabs" id="tabs" hidden><button id="t-scan" class="on">البصمة</button><button id="t-ops">مراجعة الوردية</button></div>
+
+  <!-- شاشة الحركة: مراجعة الوردية واعتمادها -->
+  <section class="scr" id="v-ops" hidden>
+    <div class="ptop"><span>مراجعة الوردية</span><span class="chip" id="o-status">—</span></div>
+    <div class="filters">
+      <label>العميل<select id="o-client"></select></label>
+      <label>الوردية<select id="o-shift"></select></label>
+      <label>اليوم<input id="o-date" type="date"></label>
+    </div>
+    <div class="kpis"><div class="k-good"><b id="k-ok">0</b><span>في الميعاد</span></div><div class="k-warn"><b id="k-late">0</b><span>متأخرة</span></div><div class="k-crit"><b id="k-abs">0</b><span>غياب</span></div><div><b id="k-wait">0</b><span>لسه</span></div></div>
+    <div class="err" id="o-err" hidden></div>
+    <div class="list" id="o-list"></div>
+    <div class="acts2"><button class="btn2" id="o-close">قفل الوردية</button><button class="btn" id="o-approve">اعتماد</button></div>
+    <p class="muted" id="o-hint" style="margin:0"></p>
   </section>
 
   <!-- اختيار باسورد: من رسالة الدعوة أو نسيت الباسورد -->
@@ -162,7 +203,7 @@ function demoClient() {
             signOut: async () => { signed = false; } },
     rpc: async (fn, a) => {
       await wait(500);
-      if (fn === 'my_role') return { data: 'scanner' };
+      if (fn === 'my_role') return { data: 'admin' };
       if (fn === 'start_scan') {
         let c = String(a.p_code).trim(); const m = c.match(/[?&]r=([^&#]+)/); if (m) c = m[1];
         const alias = c === '90012'; if (alias) c = '6005';
@@ -183,14 +224,14 @@ function demoClient() {
   };
 }
 const $ = id => document.getElementById(id);
-const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail'];
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops'];
 const show = v => views.forEach(x => $(x).hidden = x !== v);
 const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
 const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
 
 const deviceId = (() => { try { let d = localStorage.getItem('bdy_device'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('bdy_device', d); } return d; } catch { return null; } })();
 let pendingCode = new URLSearchParams(location.search).get('r');
-let scan = null, pax = null, qr = null, files = [];
+let scan = null, pax = null, qr = null, files = [], myRole = null;
 
 function toEmail(id) {
   id = id.trim();
@@ -213,8 +254,10 @@ async function boot() {
     return;
   }
   const { data: role } = await sb.rpc('my_role');
-  $('who').textContent = ({scanner:'مسجّل بصمة',operator:'الحركة',admin:'مدير النظام'})[role] || 'غير مفعّل';
+  myRole = role;
+  $('who').textContent = ({scanner:'مسجّل بصمة',operator:'الحركة',admin:'مدير النظام',customer_service:'خدمة العملاء',client_ops:'مسئول العميل',accounts:'الحسابات'})[role] || 'الحساب لسه مش متفعّل';
   $('who').hidden = false;
+  $('tabs').hidden = !['operator','admin'].includes(role);
   if (pendingCode) { const c = pendingCode; pendingCode = null; history.replaceState(null, '', location.pathname); return doScan(c); }
   show('v-home');
 }
@@ -387,10 +430,180 @@ function drawAtt() {
 $('s-next').onclick = () => { scan = null; show('v-home'); };
 $('f-back').onclick = () => show('v-home');
 
+// ================= شاشة الحركة =================
+const STATUS = { open: 'مفتوحة', closed: 'مقفولة · مستنية الاعتماد', in_review: 'قيد المراجعة', approved: 'معتمدة', disputed: 'فيها اعتراض', matched: 'متطابقة' };
+const PSTATUS = { calculated: 'محسوب', approved: 'معتمد', cancelled: 'ملغي', disputed: 'تحت الاعتراض', executed: 'منفّذ' };
+const LOC = { inside: 'عند البوابة', outside: 'برة البوابة', no_location: 'من غير موقع', site_not_set: '' };
+let board = null;
+
+const realApi = {
+  clients: async () => (await sb.from('clients').select('id,name').eq('active', true).order('name')).data || [],
+  shifts: async c => (await sb.from('shifts').select('id,name,sort,arrival_time').eq('client_id', c).order('sort')).data || [],
+  board: async (c, sh, d) => {
+    const rep = (await sb.from('daily_reports').select('id,status,approved_at').eq('client_id', c).eq('shift_id', sh).eq('report_date', d).maybeSingle()).data;
+    const exp = ((await sb.from('line_shifts').select('lines(id,code,name,active,client_id)').eq('shift_id', sh)).data || [])
+      .map(x => x.lines).filter(l => l && l.active && l.client_id === c);
+    const trips = rep ? ((await sb.from('v_trips').select('*').eq('report_id', rep.id)).data || []) : [];
+    const ids = trips.map(t => t.scan_id);
+    const att = ids.length ? ((await sb.from('attachments').select('id,scan_id,kind,storage_path').in('scan_id', ids)).data || []) : [];
+    return { report: rep, expected: exp, trips, att };
+  },
+  url: async path => (await sb.storage.from('attachments').createSignedUrl(path, 600)).data?.signedUrl,
+  close: id => sb.rpc('close_report', { p_report_id: id }),
+  approve: id => sb.rpc('approve_report', { p_report_id: id }),
+  adjust: (id, why, cancel, rate) => sb.rpc('adjust_penalty', { p_penalty_id: id, p_justification: why, p_cancel: cancel, p_rate: rate })
+};
+const api = DEMO ? demoApi() : realApi;
+
+function cairoToday() { return new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); }
+
+async function openOps() {
+  $('t-ops').classList.add('on'); $('t-scan').classList.remove('on');
+  document.querySelector('.wrap').classList.add('wide');
+  show('v-ops');
+  if (!$('o-client').options.length) {
+    const cs = await api.clients();
+    $('o-client').innerHTML = cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    $('o-date').value = cairoToday();
+    await loadShifts();
+  }
+  loadBoard();
+}
+async function loadShifts() {
+  const ss = await api.shifts($('o-client').value);
+  $('o-shift').innerHTML = ss.map(x => `<option value="${x.id}">${esc(x.name)} · ${String(x.arrival_time).slice(0, 5)}</option>`).join('');
+}
+function closeOps() {
+  $('t-scan').classList.add('on'); $('t-ops').classList.remove('on');
+  document.querySelector('.wrap').classList.remove('wide');
+  show('v-home');
+}
+$('t-ops').onclick = openOps;
+$('t-scan').onclick = closeOps;
+$('o-client').onchange = async () => { await loadShifts(); loadBoard(); };
+$('o-shift').onchange = loadBoard;
+$('o-date').onchange = loadBoard;
+
+async function loadBoard() {
+  err('o-err');
+  $('o-list').innerHTML = '<p class="muted"><span class="spin"></span> بنحمّل الوردية...</p>';
+  const c = $('o-client').value, sh = $('o-shift').value, d = $('o-date').value;
+  if (!c || !sh || !d) { $('o-list').innerHTML = '<p class="muted">مفيش ورديات متسجّلة للعميل ده.</p>'; return; }
+  board = await api.board(c, sh, d);
+  drawBoard();
+}
+
+function drawBoard() {
+  const { report, expected, trips, att } = board;
+  const st = report ? report.status : null;
+  const locked = st && !['open', 'closed', 'in_review'].includes(st);
+  $('o-status').textContent = st ? STATUS[st] : 'لسه مفيش بصمات';
+  const byLine = {}; trips.forEach(t => byLine[t.line_code] = t);
+  const rows = expected.map(l => ({ l, t: byLine[l.code] }))
+    .concat(trips.filter(t => !expected.some(l => l.code === t.line_code)).map(t => ({ l: { code: t.line_code, name: t.line_name }, t })))
+    .sort((a, b) => rank(a.t) - rank(b.t) || a.l.code.localeCompare(b.l.code));
+  let ok = 0, late = 0, abs = 0, wait = 0;
+  rows.forEach(({ t }) => { if (!t) wait++; else if (t.method === 'absent') abs++; else if (t.penalty_id) late++; else ok++; });
+  $('k-ok').textContent = ok; $('k-late').textContent = late; $('k-abs').textContent = abs; $('k-wait').textContent = wait;
+
+  $('o-list').innerHTML = rows.length ? rows.map(({ l, t }) => tripCard(l, t, att.filter(a => t && a.scan_id === t.scan_id), locked)).join('')
+    : '<p class="muted">مفيش خطوط على الوردية دي.</p>';
+
+  $('o-close').hidden = !report || st !== 'open';
+  $('o-approve').hidden = !report || !['closed', 'in_review'].includes(st);
+  $('o-hint').textContent = !report ? 'أول بصمة على الوردية دي هتفتح تقريرها.'
+    : st === 'open' ? 'لما تقفل الوردية، أي خط ماوصلش بيتسجّل غياب بخصمه. ولو عربية وصلت بعد كده وقبل الاعتماد، الغياب بيتحوّل لوصول.'
+    : st === 'closed' || st === 'in_review' ? 'راجع الخصومات، وعدّل أو الغي أي خصم بمبرر، وبعدها اعتمد. بعد الاعتماد التقرير بيظهر للعميل.'
+    : 'التقرير ده اتعتمد' + (report.approved_at ? ' ' + new Date(report.approved_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '') + '، وأي تعديل بعد كده بيبقى عن طريق اعتراض.';
+}
+function rank(t) { return !t ? 2 : t.method === 'absent' ? 1 : t.penalty_id ? 0 : 3; }
+
+function tripCard(l, t, att, locked) {
+  let pill = '<span class="p-mut">لسه ماوصلتش</span>', meta = '', why = '', edit = '', files = '';
+  if (t && t.method === 'absent') pill = '<span class="p-crit">غياب</span>';
+  else if (t) pill = t.penalty_id ? `<span class="p-warn">متأخر ${t.delay_min} د</span>` : '<span class="p-good">في الميعاد</span>';
+  if (t && t.method !== 'absent') {
+    const loc = LOC[t.location_status] ? ' · ' + LOC[t.location_status] + (t.distance_m != null ? ' ' + t.distance_m + ' م' : '') : '';
+    meta = `<div class="m">وصل <b>${esc(t.arrived_local || '—')}</b> · ركاب <b>${t.passengers ?? '—'}</b>${t.seats ? '/' + t.seats : ''}${loc}${t.confirmed ? '' : ' · <b style="color:var(--warn)">لسه ماتأكدتش</b>'}</div>`;
+  }
+  if (t) meta += `<div class="m">${esc(t.driver_name || '')}${t.vehicle_label ? ' · ' + esc(t.vehicle_label) : ''}</div>`;
+  if (t && t.penalty_id) {
+    const rate = t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج';
+    meta += `<div class="m">الخصم: <b>${esc(t.penalty_label)} ${rate}</b>${t.penalty_amount != null ? ' (' + t.penalty_amount + ' ج)' : ''} · ${PSTATUS[t.penalty_status] || ''}${t.penalty_justification ? ' · المبرر: ' + esc(t.penalty_justification) : ''}</div>`;
+    if (!locked && t.penalty_status !== 'cancelled') edit = `<button class="btn3 mini" data-edit="${t.penalty_id}">تعديل الخصم</button>
+      <div class="edit" id="e-${t.penalty_id}" hidden>
+        <div class="row"><input type="text" inputmode="numeric" id="er-${t.penalty_id}" placeholder="النسبة %" value="${t.penalty_kind === 'percent' ? t.penalty_rate : ''}" style="max-width:110px"><input id="ej-${t.penalty_id}" placeholder="المبرر (إجباري)"></div>
+        <div class="row"><button class="btn mini" data-save="${t.penalty_id}">حفظ النسبة</button><button class="btn3 mini" data-cancel="${t.penalty_id}">إلغاء الخصم</button></div>
+      </div>`;
+  }
+  if (t && (t.reason || t.note)) why = `<div class="why">${t.reason ? 'السبب: ' + esc(t.reason) : ''}${t.reason && t.note ? ' · ' : ''}${t.note ? esc(t.note) : ''}</div>`;
+  if (att.length) files = '<div>' + att.map(a => `<a href="#" data-file="${esc(a.storage_path)}">${a.kind === 'video' ? 'فيديو' : 'صورة'}</a>`).join('') + '</div>';
+  return `<div class="trip"><div class="h"><strong>${esc(l.code)} · ${esc(l.name)}</strong><span class="pills">${pill}</span></div>${meta}${why}${files}${edit}</div>`;
+}
+
+$('o-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-edit],[data-save],[data-cancel],[data-file]');
+  if (!b) return;
+  e.preventDefault();
+  if (b.dataset.edit) { const f = $('e-' + b.dataset.edit); f.hidden = !f.hidden; return; }
+  if (b.dataset.file) { const u = await api.url(b.dataset.file); if (u) window.open(u, '_blank'); else err('o-err', 'الملف مش متاح'); return; }
+  const id = b.dataset.save || b.dataset.cancel, cancel = !!b.dataset.cancel;
+  const why = $('ej-' + id).value.trim(), rate = toDigits($('er-' + id).value);
+  if (why.length < 5) return err('o-err', 'اكتب مبرر التعديل الأول');
+  if (!cancel && rate === '') return err('o-err', 'اكتب النسبة الجديدة');
+  b.disabled = true;
+  const { error } = await api.adjust(id, why, cancel, cancel ? null : Number(rate));
+  b.disabled = false;
+  if (error) return err('o-err', cleanMsg(error));
+  loadBoard();
+});
+$('o-close').onclick = async () => {
+  $('o-close').disabled = true;
+  const { data, error } = await api.close(board.report.id);
+  $('o-close').disabled = false;
+  if (error) return err('o-err', cleanMsg(error));
+  loadBoard();
+};
+$('o-approve').onclick = async () => {
+  $('o-approve').disabled = true;
+  const { data, error } = await api.approve(board.report.id);
+  $('o-approve').disabled = false;
+  if (error) return err('o-err', cleanMsg(error));
+  if (data && data.unconfirmed_scans) err('o-err', 'اتعتمدت. ملحوظة: فيه ' + data.unconfirmed_scans + ' بصمة الأمن ماكتبش فيها عدد الركاب');
+  loadBoard();
+};
+
+function demoApi() {
+  const lines = [['6000','الإسماعيلية / سرابيوم','ميكروباص',14,'احمد محمد السيد عبد العال'],['6003','السعدية','ميكروباص',14,'محمود عبد السميع'],['6005','العبور','ميكروباص',14,'أحمد وجدي'],['6006','الغوالي','ميكروباص',14,'صابر رضا صابر'],['6007','المنيب','ميني باص',28,'محمود محمد محمد حامد'],['6009','الهجانة','ميكروباص',14,'اسامة مصطفى عبد الوهاب'],['6010','الوراق','ميكروباص',14,'اشرف عبدالله فرج'],['6011','شبين القناطر - الخانكة','ميكروباص',14,'عمرو محمود'],['6012','عبود','ميني باص',28,'حمادة سند'],['6014','فنارة','ميكروباص',14,'امين محمد']];
+  const sample = { '6000': [18, '07:18:42', 12, 'inside', 40, 'زحمة على الطريق', 'السواق قال فيه حادثة عند فايد'], '6003': [0, '06:52:10', 11, 'inside', 25], '6005': [0, '06:48:30', 13, 'outside', 1735],
+    '6006': [0, '06:55:02', 9, 'inside', 60], '6009': [0, '06:58:41', 14, 'inside', 35], '6010': [3, '07:03:12', 10, 'inside', 50], '6012': [9, '07:09:05', 22, 'inside', 30, 'عطل في العربية'] };
+  const st = { report: { id: 'r1', status: 'open' }, pen: {} };
+  const mk = () => lines.filter(l => sample[l[0]] || st.report.status !== 'open').map(l => {
+    const x = sample[l[0]], absent = !x, d = x ? x[0] : null;
+    const p = absent ? ['غياب', 100] : d > 15 ? ['تأخير متوسط', 25] : d > 5 ? ['تأخير بسيط', 10] : null;
+    const pid = p ? 'p' + l[0] : null, ov = st.pen[pid] || {};
+    return { scan_id: 's' + l[0], line_code: l[0], line_name: l[1], method: absent ? 'absent' : 'qr', arrived_local: x ? x[1] : null, delay_min: d, passengers: x ? x[2] : null, seats: l[3],
+      location_status: x ? x[3] : null, distance_m: x ? x[4] : null, reason: x ? x[5] || null : null, note: x ? x[6] || null : null, confirmed: !!x, driver_name: l[4], vehicle_label: l[2] + ' · ' + l[3] + ' كرسي',
+      penalty_id: pid, penalty_label: p && p[0], penalty_kind: 'percent', penalty_rate: ov.rate ?? (p && p[1]), penalty_amount: null,
+      penalty_status: ov.status || (p ? (st.report.status === 'approved' ? 'approved' : 'calculated') : null), penalty_justification: ov.why || null };
+  });
+  const ok = data => Promise.resolve({ data, error: null });
+  return {
+    clients: async () => [{ id: 'c1', name: 'VANILLA' }],
+    shifts: async () => [{ id: 'sh1', name: 'الأولى', arrival_time: '07:00' }, { id: 'sh2', name: 'التانية', arrival_time: '15:00' }, { id: 'sh3', name: 'التالتة', arrival_time: '23:00' }],
+    board: async (c, sh) => sh !== 'sh1' ? { report: null, expected: lines.map(l => ({ code: l[0], name: l[1] })), trips: [], att: [] }
+      : { report: st.report, expected: lines.map(l => ({ code: l[0], name: l[1] })), trips: mk(), att: [{ scan_id: 's6000', kind: 'photo', storage_path: 'x' }, { scan_id: 's6012', kind: 'video', storage_path: 'y' }] },
+    url: async () => null,
+    close: () => { st.report.status = 'closed'; return ok({ absent: 3 }); },
+    approve: () => { st.report.status = 'approved'; Object.values(st.pen).forEach(v => { if (v.status === 'calculated') v.status = 'approved'; }); return ok({ unconfirmed_scans: 0 }); },
+    adjust: (id, why, cancel, rate) => { st.pen[id] = { why, status: cancel ? 'cancelled' : 'calculated', rate: cancel ? undefined : rate }; return ok({}); }
+  };
+}
+
 if (DEMO) {
   const n = document.createElement('p');
   n.className = 'note';
-  n.textContent = 'نسخة تجريبية: أي إيميل وباسورد، وجرّب الأكواد 6000 (متأخر 18 د) أو 6012 أو 90012 (كارت قديم وبرة البوابة) أو 6006. مفيش حاجة بتتسجّل.';
+  n.textContent = 'نسخة تجريبية: أي إيميل وباسورد، وجرّب الأكواد 6000 (متأخر 18 د) أو 6012 أو 90012 (كارت قديم وبرة البوابة) أو 6006. مفيش حاجة بتتسجّل. ودوس "مراجعة الوردية" فوق تشوف شاشة الحركة.';
   document.querySelector('.wrap').append(n);
 }
 boot();
