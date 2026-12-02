@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1220">
+<title>بصمة الحركة · البداية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+/* نفس شاشات صفحة التصميم بالوضع الغامق: خلفية كحلي غامق، كروت الموبايل، أزرق فاتح للزراير */
+:root{color-scheme:dark;--bg:#0A1220;--surface:#111C2F;--sunk:#0E182A;--line:#223552;--fg:#E6EDF8;--muted:#94A5C1;--navy:#1B3A73;--accent:#5EA2EC;--accent-soft:#16304F;--warn:#E6A63A;--warn-soft:#33270F;--good:#3CC48F;--good-soft:#11352B;--crit:#EB6263;--crit-soft:#3A1A1E;--fd:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--fb:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:16px;line-height:1.6}
+body{overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:420px;margin:0 auto;padding:16px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 0}
+.top b{display:block;font-family:var(--fd);font-size:24px;line-height:1.2}
+.top small{display:block;color:var(--muted);font-size:13px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{background:#fff;border-radius:16px;padding:6px 8px;display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.logo img{height:52px;width:auto;display:block}
+.role{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.scr{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--fd);font-size:17px;font-weight:700}
+.chip{font-family:var(--fb);font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--accent-soft);color:var(--accent);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.ptime{font-size:13px;color:var(--muted)}.ptime b{color:var(--fg);font-variant-numeric:tabular-nums}
+h2{font-family:var(--fd);font-size:17px;margin:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input::placeholder,textarea::placeholder{color:#5F7091}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+select{appearance:none;-webkit-appearance:none}
+textarea{min-height:64px;resize:vertical;font-size:14px}
+button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:12px;padding:12px;cursor:pointer;width:100%}
+.btn{background:var(--accent);color:#0A1220}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.55}
+.btn2{background:transparent;border:1px solid var(--accent);color:var(--accent);font-weight:600}
+.link{background:none;color:var(--muted);font-weight:500;font-size:13px;padding:4px;width:auto;align-self:center}
+.err{background:var(--crit-soft);color:var(--crit);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.ok{background:var(--good-soft);color:var(--good);border-radius:12px;padding:12px;font-size:15px;font-weight:700;text-align:center}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:8px 12px;margin:0;font-size:13px;font-weight:600}
+.route{background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column}
+.route span{font-size:11px;color:#9CC3F2}.route strong{font-family:var(--fd);font-size:20px;line-height:1.35}.route em{font-style:normal;font-size:12px;color:#C9DBF3}
+dl{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+dl div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;font-size:13px;border-bottom:1px solid var(--line)}dl div:last-child{border-bottom:0}
+dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:left}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pills span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.p-warn{background:var(--warn-soft);color:var(--warn)}.p-good{background:var(--good-soft);color:var(--good)}.p-crit{background:var(--crit-soft);color:var(--crit)}.p-mut{background:var(--sunk);color:var(--muted)}
+.pax{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
+.pax input{font-family:var(--fd);font-size:20px;font-weight:700;text-align:center;width:96px;padding:6px 8px;direction:ltr}
+.pax small{color:var(--muted);font-weight:500;font-size:12px;min-width:64px;text-align:left}
+.pax>span,.pax small{white-space:nowrap}.pax input{flex:none}
+.top b{white-space:nowrap}
+.att{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.thumb{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5C7FA8,#2C4A73);overflow:hidden;position:relative;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}.thumb svg{width:22px;height:22px}
+.thumb.vd{background:linear-gradient(135deg,#3A4A63,#151F33)}
+.add{border:1.5px dashed var(--accent);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center}
+.add input{display:none}
+.scanbox{border:1.5px dashed var(--accent);border-radius:16px;padding:22px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--accent);font-weight:700;text-align:center;font-size:14px}
+.scanbox svg{width:52px;height:52px}
+.scanbox small{color:var(--muted);font-weight:500;font-size:12px}
+#reader{width:100%;border-radius:14px;overflow:hidden;background:#000}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px}.row input{flex:1;width:auto}.row button{flex:none;width:92px}
+[hidden]{display:none!important}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand"><span class="logo"><img src="assets/logo.png" alt="البداية لخدمات النقل"></span><div><b>بصمة الحركة</b><small>البداية لخدمات النقل</small></div></div><span class="role" id="who" hidden></span></div>
+
+
+  <!-- تسجيل الدخول -->
+  <section class="scr" id="v-login" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip">تسجيل الدخول</span></div>
+    <label>الإيميل أو رقم الموبايل<input id="l-id" autocomplete="username" inputmode="email" dir="ltr"></label>
+    <label>الباسورد<input id="l-pw" type="password" autocomplete="current-password" dir="ltr"></label>
+    <div class="err" id="l-err" hidden></div>
+    <button class="btn" id="l-go">دخول</button>
+    <p class="muted" id="l-code" hidden></p>
+  </section>
+
+  <!-- الرئيسية: مسح -->
+  <section class="scr" id="v-home" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip">امسح الكارت</span></div>
+    <div class="scanbox" id="h-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/></svg>وجّه الكاميرا على الـQR اللي على العربية<small>أو صوّره بكاميرا الموبايل العادية واللينك هيفتح هنا</small></div>
+    <div id="reader" hidden></div>
+    <button class="btn" id="h-scan">افتح الكاميرا</button>
+    <button class="btn2" id="h-stop" hidden>اقفل الكاميرا</button>
+    <div class="row"><input id="h-code" placeholder="أو اكتب الكود" inputmode="numeric" dir="ltr"><button class="btn2" id="h-go" style="width:110px">تمام</button></div>
+    <div class="err" id="h-err" hidden></div>
+    <button class="link" id="h-out">تسجيل خروج</button>
+  </section>
+
+  <!-- جاري -->
+  <section class="scr" id="v-wait" hidden><p><span class="spin"></span> <span id="w-msg">بنسجّل الوقت ونحدد الموقع...</span></p></section>
+
+  <!-- نتيجة المسح -->
+  <section class="scr" id="v-scan" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip" id="s-client"></span></div>
+    <div class="ptime">وقت البصمة <b id="s-time"></b> · <span id="s-date"></span></div>
+    <div class="ok" id="s-dup" hidden></div>
+    <div class="route"><span>خط السير</span><strong id="s-line"></strong><em id="s-code"></em></div>
+    <dl id="s-det"></dl>
+    <div class="pills" id="s-pills"></div>
+    <dl id="s-veh"></dl>
+    <div id="s-form" style="display:flex;flex-direction:column;gap:10px">
+      <div class="pax"><span>عدد الركاب</span><input id="p-n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="—" autocomplete="off" aria-label="عدد الركاب"><small id="p-occ"></small></div>
+      <select id="r-sel" hidden aria-label="سبب التأخير"><option value="">سبب التأخير: اختار ▾</option><option value="زحمة على الطريق">سبب التأخير: زحمة على الطريق ▾</option><option value="عطل في العربية">سبب التأخير: عطل في العربية ▾</option><option value="تأخير السواق">سبب التأخير: تأخير السواق ▾</option><option value="حادثة على الطريق">سبب التأخير: حادثة على الطريق ▾</option><option value="شبورة">سبب التأخير: شبورة ▾</option><option value="سبب تاني">سبب التأخير: سبب تاني ▾</option></select>
+      <textarea id="n-txt" placeholder="ملحوظة: مثلاً العربية وصلت ومعاها 12 راكب، والسواق قال فيه حادثة عند فايد." aria-label="ملحوظة"></textarea>
+      <div class="att" id="att"><span class="thumb" id="att-cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><label class="add">+ صورة<input type="file" accept="image/*" capture="environment" id="f-photo"></label><label class="add">+ فيديو<input type="file" accept="video/*" capture="environment" id="f-video"></label></div>
+      <div class="err" id="s-err" hidden></div>
+      <button class="btn" id="s-save">تسجيل البصمة</button>
+    </div>
+    <div class="ok" id="s-done" hidden>اتسجّلت ✓</div>
+    <button class="btn2" id="s-next">امسح عربية تانية</button>
+  </section>
+
+  <!-- خطأ في المسح -->
+  <section class="scr" id="v-fail" hidden>
+    <div class="err" id="f-msg"></div>
+    <button class="btn2" id="f-back">رجوع</button>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://ucurcnxqwcxxkfakboaq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_m3z0mWq8p3dmbEKh7ykLZw_R0DY9z_x';
+const PHONE_DOMAIN = 'phone.bidaya.app';   // رقم الموبايل بيتحوّل لإيميل داخلي: 010xxxxxxxx@phone.bidaya.app
+
+const DEMO = !!window.BDY_DEMO;   // نسخة العرض: بيانات تجريبية من غير اتصال بقاعدة البيانات
+const sb = DEMO ? demoClient() : supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+function demoClient() {
+  const L = {'6000':['الإسماعيلية / سرابيوم','ميكروباص',14,'احمد محمد السيد عبد العال'],'6003':['السعدية','ميكروباص',14,'محمود عبد السميع'],
+    '6005':['العبور','ميكروباص',14,'أحمد وجدي'],'6006':['الغوالي','ميكروباص',14,'صابر رضا صابر'],'6007':['المنيب','ميني باص',28,'محمود محمد محمد حامد'],
+    '6009':['الهجانة','ميكروباص',14,'اسامة مصطفى عبد الوهاب'],'6010':['الوراق','ميكروباص',14,'اشرف عبدالله فرج'],
+    '6011':['شبين القناطر - الخانكة','ميكروباص',14,'عمرو محمود'],'6012':['عبود','ميني باص',28,'حمادة سند'],'6014':['فنارة','ميكروباص',14,'امين محمد']};
+  const done = {}; let signed = false;
+  const delays = {'6000':18,'6012':9,'6005':0,'6003':0};
+  const pen = m => m <= 5 ? null : m <= 15 ? 'تأخير بسيط' : m <= 30 ? 'تأخير متوسط' : 'تأخير كبير';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  return {
+    auth: { getSession: async () => ({ data: { session: signed ? {} : null } }),
+            signInWithPassword: async () => { await wait(400); signed = true; return {}; },
+            signOut: async () => { signed = false; } },
+    rpc: async (fn, a) => {
+      await wait(500);
+      if (fn === 'my_role') return { data: 'scanner' };
+      if (fn === 'start_scan') {
+        let c = String(a.p_code).trim(); const m = c.match(/[?&]r=([^&#]+)/); if (m) c = m[1];
+        const alias = c === '90012'; if (alias) c = '6005';
+        if (!L[c]) return { error: { message: 'الكود ' + c + ' مش متسجّل على السيستم' } };
+        if (done[c]) return { data: Object.assign({}, done[c], { duplicate: true }) };
+        const d = delays[c] ?? 22, now = new Date(), p = pen(d);
+        const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, d, 42);
+        done[c] = { scan_id: c, report_date: now.toISOString().slice(0, 10), report_status: 'open', client: { name: 'VANILLA' },
+          scanned_local: t.toTimeString().slice(0, 8), line: { code: c, name: L[c][0], stops: [] }, shift: { name: 'الأولى', arrival_time: '07:00' },
+          vehicle_label: L[c][1] + ' · ' + L[c][2] + ' كرسي', seats: L[c][2], driver_name: L[c][3], passengers: null, delay_min: d,
+          location_status: c === '6005' ? 'outside' : 'inside', distance_m: c === '6005' ? 1735 : 40, penalty: p ? { label: p } : null,
+          alias_used: alias, confirmed: false };
+        return { data: Object.assign({}, done[c], { duplicate: false }) };
+      }
+      if (fn === 'confirm_scan') { const s = done[a.p_scan_id]; Object.assign(s, { passengers: a.p_passengers, reason: a.p_reason, note: a.p_note, confirmed: true }); return { data: s }; }
+      return { data: null };
+    }
+  };
+}
+const $ = id => document.getElementById(id);
+const views = ['v-login','v-home','v-wait','v-scan','v-fail'];
+const show = v => views.forEach(x => $(x).hidden = x !== v);
+const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
+const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
+
+const deviceId = (() => { try { let d = localStorage.getItem('bdy_device'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('bdy_device', d); } return d; } catch { return null; } })();
+let pendingCode = new URLSearchParams(location.search).get('r');
+let scan = null, pax = null, qr = null, files = [];
+
+function toEmail(id) {
+  id = id.trim();
+  const digits = id.replace(/[\s\-+]/g, '');
+  if (/^\d{8,15}$/.test(digits)) return digits + '@' + PHONE_DOMAIN;
+  return id;
+}
+
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session) {
+    show('v-login');
+    if (pendingCode) { $('l-code').textContent = 'بعد الدخول هنسجّل بصمة الكود ' + pendingCode; $('l-code').hidden = false; }
+    return;
+  }
+  const { data: role } = await sb.rpc('my_role');
+  $('who').textContent = ({scanner:'مسجّل بصمة',operator:'الحركة',admin:'مدير النظام'})[role] || 'غير مفعّل';
+  $('who').hidden = false;
+  if (pendingCode) { const c = pendingCode; pendingCode = null; history.replaceState(null, '', location.pathname); return doScan(c); }
+  show('v-home');
+}
+
+$('l-go').onclick = async () => {
+  err('l-err');
+  $('l-go').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: toEmail($('l-id').value), password: $('l-pw').value });
+  $('l-go').disabled = false;
+  if (error) return err('l-err', error.message.includes('Invalid') ? 'الإيميل أو الباسورد غلط' : cleanMsg(error));
+  boot();
+};
+$('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('l-go').click(); });
+$('h-out').onclick = async () => { await sb.auth.signOut(); $('who').hidden = true; show('v-login'); };
+
+// الكاميرا جوه الصفحة
+$('h-scan').onclick = async () => {
+  err('h-err'); $('h-box').hidden = true; $('reader').hidden = false; $('h-scan').hidden = true; $('h-stop').hidden = false;
+  qr = new Html5Qrcode('reader');
+  try {
+    await qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, async text => { await stopCam(); doScan(text); });
+  } catch (e) { await stopCam(); err('h-err', 'الكاميرا مش متاحة. اسمح للمتصفح يستخدم الكاميرا، أو اكتب الكود'); }
+};
+async function stopCam() { try { if (qr) { await qr.stop(); qr.clear(); } } catch {} qr = null; $('reader').hidden = true; $('h-box').hidden = false; $('h-scan').hidden = false; $('h-stop').hidden = true; }
+$('h-stop').onclick = stopCam;
+$('h-go').onclick = () => { const c = $('h-code').value.trim(); if (!c) return err('h-err', 'اكتب الكود الأول'); doScan(c); };
+
+function getPos() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res(p.coords), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 });
+  });
+}
+
+async function doScan(code) {
+  show('v-wait'); $('w-msg').textContent = 'بنحدد الموقع...';
+  const pos = await getPos();
+  $('w-msg').textContent = 'بنسجّل البصمة...';
+  const { data, error } = await sb.rpc('start_scan', {
+    p_code: code, p_lat: pos ? pos.latitude : null, p_lng: pos ? pos.longitude : null,
+    p_accuracy_m: pos ? pos.accuracy : null, p_device_id: deviceId
+  });
+  if (error) { $('f-msg').textContent = cleanMsg(error); return show('v-fail'); }
+  render(data);
+}
+
+function render(d) {
+  scan = d;
+  $('s-time').textContent = d.scanned_local;
+  $('s-date').textContent = new Date(d.report_date + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  $('s-line').textContent = d.line.name;
+  $('s-client').textContent = d.client.name;
+  $('s-code').textContent = 'كود ' + d.line.code + (d.alias_used ? ' · من كارت قديم' : '');
+  const det = [['الوردية', d.shift.name], ['ميعاد الوصول', d.shift.arrival_time]];
+  if (d.line.departure_point) det.push(['نقطة التحرك', d.line.departure_point + (d.line.departure_time ? ' · ' + d.line.departure_time : '')]);
+  if (d.line.stops && d.line.stops.length) det.push(['المحطات', d.line.stops.join(' ← ')]);
+  if (d.line.length_km) det.push(['طول الخط', d.line.length_km + ' كم']);
+  $('s-det').innerHTML = det.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  const pills = [];
+  pills.push(d.delay_min > 0 ? `<span class="${d.penalty ? 'p-warn' : 'p-mut'}">متأخر ${d.delay_min} دقيقة${d.penalty ? ' · ' + esc(d.penalty.label) : ''}</span>` : '<span class="p-good">في الميعاد</span>');
+  const loc = { inside: ['p-good', 'عند البوابة · ' + d.distance_m + ' م'], outside: ['p-crit', 'برة البوابة · ' + d.distance_m + ' م'],
+                no_location: ['p-warn', 'الموقع مش متاح'], site_not_set: ['p-mut', 'موقع البوابة لسه مش متحدد'] }[d.location_status];
+  if (loc) pills.push(`<span class="${loc[0]}">${loc[1]}</span>`);
+  $('s-pills').innerHTML = pills.join('');
+  $('s-veh').innerHTML = [['العربية', d.vehicle_label || '—'], ['السواق', d.driver_name || '—']].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  pax = d.passengers ?? null; $('p-n').value = pax ?? ''; drawPax();
+  $('r-sel').hidden = !d.penalty; $('r-sel').value = d.reason || '';
+  files = []; drawAtt();
+  $('n-txt').value = d.note || '';
+  err('s-err');
+  const locked = !['open', 'closed', 'in_review'].includes(d.report_status);
+  $('s-dup').hidden = !d.duplicate;
+  $('s-dup').textContent = 'العربية دي اتبصمت قبل كده الساعة ' + (d.arrived_local || d.scanned_local) + (locked ? '، والتقرير اتعتمد' : '. تقدر تعدّل عدد الركاب أو السبب');
+  $('s-form').hidden = locked; $('s-done').hidden = true;
+  $('s-save').textContent = d.confirmed ? 'حفظ التعديل' : 'تسجيل البصمة';
+  show('v-scan');
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+const toDigits = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g, '');
+function drawPax() {
+  const seats = scan && scan.seats;
+  $('p-occ').textContent = pax === null ? (seats ? 'من ' + seats + ' كرسي' : '')
+    : seats ? (pax > seats ? 'أكتر من الكراسي (' + seats + ')' : 'إشغال ' + Math.round(100 * pax / seats) + '% من ' + seats + ' كرسي') : '';
+  $('p-occ').style.color = seats && pax > seats ? 'var(--crit)' : '';
+}
+$('p-n').addEventListener('input', () => {
+  const v = toDigits($('p-n').value);
+  $('p-n').value = v;
+  pax = v === '' ? null : parseInt(v, 10);
+  err('s-err');
+  if (scan && scan.seats && pax > scan.seats) {   // أكبر من الكراسي: يرجع صفر مع رسالة
+    pax = 0; $('p-n').value = '0';
+    err('s-err', 'برجاء ادخال العدد صحيح');
+  }
+  drawPax();
+});
+
+$('s-save').onclick = async () => {
+  err('s-err');
+  if (pax === null) { $('p-n').focus(); return err('s-err', 'اكتب عدد الركاب'); }
+  if (scan.seats && pax > scan.seats) { pax = 0; $('p-n').value = '0'; drawPax(); $('p-n').focus(); return err('s-err', 'برجاء ادخال العدد صحيح'); }
+  if (scan.penalty && !$('r-sel').value) return err('s-err', 'العربية متأخرة، اختار سبب التأخير');
+  $('s-save').disabled = true;
+  const { data, error } = await sb.rpc('confirm_scan', { p_scan_id: scan.scan_id, p_passengers: pax, p_reason: $('r-sel').value || null, p_note: $('n-txt').value || null });
+  $('s-save').disabled = false;
+  if (error) { return err('s-err', cleanMsg(error)); }
+  scan = Object.assign(scan, data);
+  if (files.length) {
+    $('s-save').disabled = true;
+    const bad = await uploadFiles(scan.scan_id);
+    $('s-save').disabled = false;
+    if (bad) return err('s-err', 'البصمة اتسجّلت، بس ' + bad + ' من المرفقات ماترفعتش. جرّب تضيفها تاني');
+    files = []; drawAtt();
+  }
+  $('s-form').hidden = true; $('s-done').hidden = false;
+};
+// الصور والفيديو: بتترفع على Storage بعد تسجيل البصمة، والصورة بتتصغّر قبل الرفع
+async function shrink(f) {
+  if (!f.type.startsWith('image') || f.size < 400 * 1024) return f;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+    return b ? new File([b], 'photo.jpg', { type: 'image/jpeg' }) : f;
+  } catch { return f; }
+}
+async function uploadFiles(scanId) {
+  if (DEMO) return 0;
+  let bad = 0;
+  for (const [i, f0] of files.entries()) {
+    const f = await shrink(f0), kind = f.type.startsWith('video') ? 'video' : 'photo';
+    const ext = (f.name.split('.').pop() || (kind === 'video' ? 'mp4' : 'jpg')).toLowerCase().slice(0, 5);
+    const path = scanId + '/' + Date.now() + '-' + i + '.' + ext;
+    const up = await sb.storage.from('attachments').upload(path, f, { contentType: f.type, upsert: false });
+    if (up.error) { bad++; continue; }
+    const { error } = await sb.rpc('add_attachment', { p_scan_id: scanId, p_kind: kind, p_storage_path: path });
+    if (error) bad++;
+  }
+  return bad;
+}
+function drawAtt() {
+  document.querySelectorAll('#att .thumb.f').forEach(e => e.remove());
+  $('att-cam').hidden = files.length > 0;
+  files.forEach(f => {
+    const t = document.createElement('span');
+    t.className = 'thumb f' + (f.type.startsWith('video') ? ' vd' : '');
+    if (f.type.startsWith('image')) { const i = document.createElement('img'); i.src = URL.createObjectURL(f); i.alt = ''; t.append(i); }
+    else t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg>';
+    $('att').insertBefore(t, $('att').querySelector('.add'));
+  });
+}
+['f-photo', 'f-video'].forEach(id => $(id).addEventListener('change', e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  if (f.size > 60 * 1024 * 1024) return err('s-err', 'الملف كبير أوي، الفيديو لحد دقيقة');
+  files.push(f); drawAtt();
+}));
+$('s-next').onclick = () => { scan = null; show('v-home'); };
+$('f-back').onclick = () => show('v-home');
+
+if (DEMO) {
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'نسخة تجريبية: أي إيميل وباسورد، وجرّب الأكواد 6000 (متأخر 18 د) أو 6012 أو 90012 (كارت قديم وبرة البوابة) أو 6006. مفيش حاجة بتتسجّل.';
+  document.querySelector('.wrap').append(n);
+}
+boot();
+</script>
+</body>
+</html>
