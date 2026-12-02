@@ -522,6 +522,7 @@ function tripCard(l, t, att, locked) {
   let pill = '<span class="p-mut">لسه ماوصلتش</span>', meta = '', why = '', edit = '', files = '';
   if (t && t.method === 'absent') pill = '<span class="p-crit">غياب</span>';
   else if (t) pill = t.penalty_id ? `<span class="p-warn">متأخر ${t.delay_min} د</span>` : '<span class="p-good">في الميعاد</span>';
+  if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
   if (t && t.method !== 'absent') {
     const loc = LOC[t.location_status] ? ' · ' + LOC[t.location_status] + (t.distance_m != null ? ' ' + t.distance_m + ' م' : '') : '';
     meta = `<div class="m">وصل <b>${esc(t.arrived_local || '—')}</b> · ركاب <b>${t.passengers ?? '—'}</b>${t.seats ? '/' + t.seats : ''}${loc}${t.confirmed ? '' : ' · <b style="color:var(--warn)">لسه ماتأكدتش</b>'}</div>`;
