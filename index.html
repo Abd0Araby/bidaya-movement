@@ -158,13 +158,14 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
     <div class="uform">
       <label>الاسم<input id="u-name" placeholder="مثلاً: محمد أحمد"></label>
       <label>الإيميل أو رقم الموبايل<input id="u-login" dir="ltr" placeholder="01xxxxxxxxx أو name@mail.com"></label>
+      <label id="u-pw-wrap">الباسورد<input id="u-pw" dir="ltr" autocomplete="off" placeholder="سيبه فاضي ويطلع 8 أرقام"></label>
       <label>الدور<select id="u-role">
         <option value="scanner">مسجّل بصمة (أمن أو مشرف)</option><option value="operator">موظف الحركة</option>
         <option value="customer_service">خدمة العملاء</option><option value="client_ops">مسئول الحركة عند العميل</option>
         <option value="accounts">الحسابات</option><option value="admin">مدير النظام</option></select></label>
     </div>
     <div><div class="muted" style="margin-bottom:6px" id="u-clabel">العملاء</div><div class="chips" id="u-clients"></div></div>
-    <p class="muted" style="margin:0" id="u-hint">رقم الموبايل: بيطلع باسورد مؤقت تديه للشخص، ويغيّره أول ما يدخل. الإيميل: بتوصله دعوة يختار منها الباسورد.</p>
+    <p class="muted" style="margin:0" id="u-hint">رقم الموبايل: إنت بتحطله الباسورد، وهو بيفضل بيه على طول، ولو نسيه تغيّره من هنا. الإيميل: بتوصله دعوة يختار منها الباسورد.</p>
     <div class="err" id="u-err" hidden></div>
     <div class="secret" id="u-secret" hidden></div>
     <button class="btn" id="u-add">إضافة</button>
@@ -766,6 +767,7 @@ function roleHint() {
   $('u-clabel').textContent = r === 'admin' || r === 'accounts' ? 'العملاء (مش لازم، الدور ده بيشوف كل العملاء)' : 'العملاء اللي يشوفهم (لازم واحد على الأقل)';
 }
 $('u-role').onchange = roleHint;
+$('u-login').addEventListener('input', () => { $('u-pw-wrap').hidden = $('u-login').value.includes('@'); });
 async function loadUsers() {
   $('u-list').innerHTML = '<p class="muted"><span class="spin"></span></p>';
   const { data, error } = await sb.rpc('admin_list_users');
@@ -789,7 +791,10 @@ function userCard(u) {
       <div class="chips" id="uc-${u.id}">${allClients.map(c => `<label><input type="checkbox" value="${c.id}" ${u.client_ids.includes(c.id) ? 'checked' : ''}>${esc(c.name)}</label>`).join('')}</div>
       <div class="chips"><label><input type="checkbox" id="ua-${u.id}" ${u.active ? 'checked' : ''}>الحساب مفعّل</label></div>
       <button class="btn mini" data-usave="${u.id}" data-name="${esc(u.full_name || '')}">حفظ</button>
-    </div><div class="secret" id="us-${u.id}" hidden></div>`}
+    </div>
+    <div class="edit" id="up-${u.id}" hidden>${/@/.test(u.login || '') ? '<span class="muted">هيتبعتله إيميل يختار منه باسورد جديد.</span>' : `<input id="upw-${u.id}" dir="ltr" autocomplete="off" placeholder="الباسورد الجديد، أو سيبه فاضي ويطلع 8 أرقام">`}
+      <button class="btn mini" data-upsave="${u.id}">${/@/.test(u.login || '') ? 'ابعت الإيميل' : 'حفظ الباسورد'}</button></div>
+    <div class="secret" id="us-${u.id}" hidden></div>`}
   </div>`;
 }
 const fnCall = async body => {
@@ -801,18 +806,18 @@ $('u-add').onclick = async () => {
   err('u-err'); $('u-secret').hidden = true;
   const ids = [...document.querySelectorAll('#u-clients input:checked')].map(i => i.value);
   $('u-add').disabled = true; $('u-add').textContent = 'بنضيف...';
-  const { data, error } = await fnCall({ action: 'create', full_name: $('u-name').value, login: $('u-login').value, role: $('u-role').value, client_ids: ids });
+  const { data, error } = await fnCall({ action: 'create', full_name: $('u-name').value, login: $('u-login').value, role: $('u-role').value, client_ids: ids, password: $('u-pw').value });
   $('u-add').disabled = false; $('u-add').textContent = 'إضافة';
   if (error) return err('u-err', cleanMsg(error));
   $('u-secret').innerHTML = data.temp_password
-    ? `اتضاف ✓ ادّي البيانات دي لـ${esc($('u-name').value)}، وهيغيّر الباسورد أول ما يدخل:<div>اللينك: <span dir="ltr">${esc(location.origin + location.pathname)}</span></div><div>رقم الموبايل: <span dir="ltr">${esc(data.login)}</span></div><b>${esc(data.temp_password)}</b><span class="muted">الباسورد ده مش هيظهر تاني. لو ضاع، اعمل "باسورد جديد".</span>`
+    ? `اتضاف ✓ ادّي البيانات دي لـ${esc($('u-name').value)}:<div>اللينك: <span dir="ltr">${esc(SCAN_URL)}</span></div><div>رقم الموبايل: <span dir="ltr">${esc(data.login)}</span></div><b>${esc(data.temp_password)}</b><span class="muted">الباسورد ده مش هيظهر تاني. لو نسيه، غيّره من "باسورد جديد".</span>`
     : `اتضاف ✓ اتبعتت دعوة على ${esc(data.login)}، يختار منها الباسورد.`;
   $('u-secret').hidden = false;
-  $('u-name').value = ''; $('u-login').value = ''; document.querySelectorAll('#u-clients input').forEach(i => i.checked = false);
+  $('u-name').value = ''; $('u-login').value = ''; $('u-pw').value = ''; document.querySelectorAll('#u-clients input').forEach(i => i.checked = false);
   loadUsers();
 };
 $('u-list').addEventListener('click', async e => {
-  const b = e.target.closest('[data-uedit],[data-usave],[data-ureset]');
+  const b = e.target.closest('[data-uedit],[data-usave],[data-ureset],[data-upsave]');
   if (!b) return;
   err('u-err');
   if (b.dataset.uedit) { const f = $('ue-' + b.dataset.uedit); f.hidden = !f.hidden; return; }
@@ -825,15 +830,16 @@ $('u-list').addEventListener('click', async e => {
     if (error) return err('u-err', cleanMsg(error));
     return loadUsers();
   }
-  if (b.dataset.ureset) {
-    const id = b.dataset.ureset;
+  if (b.dataset.ureset) { const f = $('up-' + b.dataset.ureset); f.hidden = !f.hidden; return; }
+  if (b.dataset.upsave) {
+    const id = b.dataset.upsave, pw = $('upw-' + id);
     b.disabled = true;
-    const { data, error } = await fnCall({ action: 'reset', user_id: id });
+    const { data, error } = await fnCall({ action: 'reset', user_id: id, password: pw ? pw.value : '' });
     b.disabled = false;
     if (error) return err('u-err', cleanMsg(error));
     const box = $('us-' + id);
-    box.innerHTML = data.temp_password ? `الباسورد المؤقت الجديد:<b>${esc(data.temp_password)}</b><span class="muted">هيغيّره أول ما يدخل.</span>` : 'اتبعتله إيميل يختار منه باسورد جديد.';
-    box.hidden = false;
+    box.innerHTML = data.temp_password ? `الباسورد الجديد:<b>${esc(data.temp_password)}</b><span class="muted">ادّيهوله، ومش هيظهر تاني.</span>` : 'اتبعتله إيميل يختار منه باسورد جديد.';
+    box.hidden = false; $('up-' + id).hidden = true; if (pw) pw.value = '';
   }
 });
 
