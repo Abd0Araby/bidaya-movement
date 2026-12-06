@@ -143,7 +143,39 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   </section>
 
   <!-- تبديل بين البصمة والحركة (للحركة والأدمن) -->
-  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="users" hidden>المستخدمين</button></div>
+  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="manual">حضور يدوي</button><button data-tab="users" hidden>المستخدمين</button></div>
+
+  <!-- حضور يدوي لعربية بديلة: لموظف تشغيل البداية والأدمن -->
+  <section class="scr" id="v-manual" hidden>
+    <div class="ptop"><span>حضور يدوي · عربية بديلة</span><span class="chip">موظف التشغيل</span></div>
+    <p class="muted" style="margin:0">لما المورد يبعت عربية مش متسجّلة ومن غير كارت QR. التأخير والخصم بيتحسبوا من وقت الوصول اللي هتكتبه، والبصمة هتظهر في التقارير وعند العميل بعلامة "يدوي · عربية بديلة".</p>
+    <div class="filters">
+      <label class="f-client">العميل<select id="m-client"></select></label>
+      <label>الوردية<select id="m-shift"></select></label>
+      <label>اليوم<input id="m-date" type="date"></label>
+    </div>
+    <div class="uform">
+      <label>الخط<select id="m-line"></select></label>
+      <label>وقت الوصول<input id="m-time" type="time"></label>
+    </div>
+    <div class="muted" style="font-weight:700">العربية البديلة</div>
+    <div class="uform">
+      <label>النمرة<input id="m-plate" placeholder="ق ب ط 4821"></label>
+      <label>النوع<select id="m-type"><option>ميكروباص</option><option>ميني باص</option><option>ميني فان</option><option>أتوبيس</option><option>ملاكي</option></select></label>
+      <label>عدد الكراسي<input id="m-seats" inputmode="numeric" maxlength="2" placeholder="14" dir="ltr"></label>
+      <label>المورد<input id="m-sup" list="m-sups" placeholder="اختار أو اكتب اسم المورد"><datalist id="m-sups"></datalist></label>
+      <label>السواق<input id="m-drv" placeholder="اسم السواق"></label>
+      <label>موبايل السواق<input id="m-dphone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+    </div>
+    <div class="pax"><span>عدد الركاب</span><input id="m-pax" type="text" inputmode="numeric" maxlength="3" placeholder="—" autocomplete="off" aria-label="عدد الركاب"><small id="m-occ"></small></div>
+    <select id="m-reason" aria-label="السبب"><option value="">السبب: اختار ▾</option><option value="العربية الأساسية عطلانة">السبب: العربية الأساسية عطلانة ▾</option><option value="العربية الأساسية في الصيانة">السبب: العربية الأساسية في الصيانة ▾</option><option value="السواق الأساسي غايب">السبب: السواق الأساسي غايب ▾</option><option value="المورد غيّر العربية">السبب: المورد غيّر العربية ▾</option><option value="سبب تاني">السبب: سبب تاني ▾</option></select>
+    <textarea id="m-note" placeholder="ملحوظة: مثلاً المورد بلّغ تليفون الساعة 7:05"></textarea>
+    <div class="att" id="m-att"><label class="add">+ صورة العربية عند البوابة (إجباري)<input type="file" accept="image/*" multiple id="m-photo"></label><label class="add">+ فيديو<input type="file" accept="video/*" multiple id="m-video"></label></div>
+    <div class="chips"><label><input type="checkbox" id="m-default">خلّي العربية دي هي العربية المعتادة للخط من النهارده</label></div>
+    <div class="err" id="m-err" hidden></div>
+    <div class="ok" id="m-ok" hidden></div>
+    <button class="btn" id="m-go">تسجيل الحضور</button>
+  </section>
 
   <!-- صفحة التشغيل: لو الدور مالوش مكان هنا -->
   <section class="scr" id="v-noaccess" hidden>
@@ -295,7 +327,7 @@ function demoClient() {
   };
 }
 const $ = id => document.getElementById(id);
-const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess'];
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess','v-manual'];
 const show = v => views.forEach(x => $(x).hidden = x !== v);
 const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
 const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
@@ -506,10 +538,10 @@ async function shrink(f) {
     return b ? new File([b], 'photo.jpg', { type: 'image/jpeg' }) : f;
   } catch { return f; }
 }
-async function uploadFiles(scanId) {
+async function uploadFiles(scanId, list = files) {
   if (DEMO) return 0;
   let bad = 0;
-  for (const [i, f0] of files.entries()) {
+  for (const [i, f0] of list.entries()) {
     const f = await shrink(f0), kind = f.type.startsWith('video') ? 'video' : 'photo';
     const ext = (f.name.split('.').pop() || (kind === 'video' ? 'mp4' : 'jpg')).toLowerCase().slice(0, 5);
     const path = scanId + '/' + Date.now() + '-' + i + '.' + ext;
@@ -589,8 +621,8 @@ function closeOps() {
   show('v-home');
 }
 // التنقل: كل تاب ليه لينك مباشر (#scan, #ops, #users)
-const TABS = { ops: openOps, users: openUsers };
-function allowed(tab) { return (tab === 'ops' && ['operator', 'admin'].includes(myRole)) || (tab === 'users' && myRole === 'admin' && !DEMO); }
+const TABS = { ops: openOps, users: openUsers, manual: openManual };
+function allowed(tab) { return (['ops', 'manual'].includes(tab) && ['operator', 'admin'].includes(myRole)) || (tab === 'users' && myRole === 'admin' && !DEMO); }
 function go(tab) {
   if (!allowed(tab)) tab = 'ops';
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -651,6 +683,7 @@ function tripTable(rows, att, locked) {
     if (t && t.method === 'absent') { pill = '<span class="p-crit">غياب</span>'; cls = 'abs'; }
     else if (t) { pill = t.penalty_id ? `<span class="p-warn">متأخر ${fmtDelay(t.delay_min)}</span>` : '<span class="p-good">في الميعاد</span>'; if (t.penalty_id) cls = 'late'; }
     if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
+    if (t && t.method === 'manual') pill = '<span class="p-mut">يدوي · عربية بديلة</span>' + pill;
     const live = t && t.method !== 'absent';
     const pen = t && t.penalty_id ? `${esc(t.penalty_label)} <b>${t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج'}</b>${t.penalty_amount != null ? '<small>' + t.penalty_amount + ' ج</small>' : ''}<small>${PSTATUS[t.penalty_status] || ''}${t.penalty_justification ? ' · ' + esc(t.penalty_justification) : ''}</small>` : '—';
     const canEdit = t && t.penalty_id && !locked && t.penalty_status !== 'cancelled';
@@ -680,6 +713,7 @@ function tripCard(l, t, att, locked) {
   if (t && t.method === 'absent') pill = '<span class="p-crit">غياب</span>';
   else if (t) pill = t.penalty_id ? `<span class="p-warn">متأخر ${fmtDelay(t.delay_min)}</span>` : '<span class="p-good">في الميعاد</span>';
   if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
+  if (t && t.method === 'manual') pill = '<span class="p-mut">يدوي · عربية بديلة</span>' + pill;
   if (t && t.method !== 'absent') {
     const loc = LOC[t.location_status] ? ' · ' + LOC[t.location_status] + (t.distance_m != null ? ' ' + t.distance_m + ' م' : '') : '';
     meta = `<div class="m">وصل <b>${esc(t.arrived_local || '—')}</b> · ركاب <b>${t.passengers ?? '—'}</b>${t.seats ? '/' + t.seats : ''}${loc}${t.confirmed ? '' : ' · <b style="color:var(--warn)">لسه ماتأكدتش</b>'}</div>`;
@@ -851,6 +885,89 @@ $('u-list').addEventListener('click', async e => {
     box.hidden = false; $('up-' + id).hidden = true; if (pw) pw.value = '';
   }
 });
+
+// ================= الحضور اليدوي =================
+let mfiles = [], mboard = null;
+async function openManual() {
+  document.querySelector('.wrap').classList.add('wide');
+  show('v-manual'); err('m-err');
+  if (!$('m-client').options.length) {
+    const cs = await api.clients();
+    $('m-client').innerHTML = cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    $('m-date').value = cairoToday();
+    $('m-time').value = new Date(Date.now() + 2 * 3600e3).toISOString().slice(11, 16);
+    const sups = DEMO ? [] : ((await sb.from('suppliers').select('name').eq('active', true).order('name')).data || []);
+    $('m-sups').innerHTML = sups.map(x => `<option value="${esc(x.name)}">`).join('');
+    await mShifts();
+  }
+  mLines();
+}
+async function mShifts() {
+  const ss = await api.shifts($('m-client').value);
+  $('m-shift').innerHTML = ss.map(x => `<option value="${x.id}">${esc(x.name)} · ${String(x.arrival_time).slice(0, 5)}</option>`).join('');
+}
+async function mLines() {
+  $('m-line').innerHTML = '<option>بنحمّل...</option>';
+  mboard = await api.board($('m-client').value, $('m-shift').value, $('m-date').value);
+  const done = {}; mboard.trips.forEach(t => done[t.line_code] = t.method);
+  const free = mboard.expected.filter(l => !done[l.code] || done[l.code] === 'absent');
+  const locked = mboard.report && !['open', 'closed', 'in_review'].includes(mboard.report.status);
+  $('m-line').innerHTML = locked ? '<option value="">تقرير الوردية دي اتعتمد</option>'
+    : free.length ? '<option value="">اختار الخط</option>' + free.map(l => `<option value="${esc(l.code)}">${esc(l.code)} · ${esc(l.name)}${done[l.code] === 'absent' ? ' (متسجّل غياب)' : ''}</option>`).join('')
+    : '<option value="">كل خطوط الوردية اتسجّلها حضور</option>';
+}
+$('m-client').onchange = async () => { await mShifts(); mLines(); };
+$('m-shift').onchange = mLines;
+$('m-date').onchange = mLines;
+function mPax() {
+  const seats = parseInt(toDigits($('m-seats').value) || '0', 10), v = toDigits($('m-pax').value);
+  $('m-pax').value = v;
+  let n = v === '' ? null : parseInt(v, 10);
+  if (n !== null && seats && n > seats) { n = 0; $('m-pax').value = '0'; err('m-err', 'برجاء ادخال العدد صحيح'); }
+  $('m-occ').textContent = seats ? (n === null ? 'من ' + seats + ' كرسي' : 'إشغال ' + Math.round(100 * n / seats) + '% من ' + seats + ' كرسي') : '';
+  return n;
+}
+$('m-pax').addEventListener('input', () => { err('m-err'); mPax(); });
+$('m-seats').addEventListener('input', () => { $('m-seats').value = toDigits($('m-seats').value); mPax(); });
+function mDrawAtt() {
+  document.querySelectorAll('#m-att .thumb').forEach(e => e.remove());
+  mfiles.forEach(f => {
+    const t = document.createElement('span');
+    t.className = 'thumb' + (f.type.startsWith('video') ? ' vd' : '');
+    if (f.type.startsWith('image')) { const i = document.createElement('img'); i.src = URL.createObjectURL(f); i.alt = ''; t.append(i); }
+    else t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg>';
+    $('m-att').insertBefore(t, $('m-att').querySelector('.add'));
+  });
+}
+['m-photo', 'm-video'].forEach(id => $(id).addEventListener('change', e => {
+  [...e.target.files].forEach(f => { if (f.size <= 60 * 1024 * 1024) mfiles.push(f); });
+  e.target.value = ''; mDrawAtt();
+}));
+$('m-go').onclick = async () => {
+  err('m-err'); $('m-ok').hidden = true;
+  const pax = mPax(), seats = parseInt(toDigits($('m-seats').value) || '0', 10);
+  const need = [[!$('m-line').value, 'اختار الخط'], [!$('m-time').value, 'اكتب وقت الوصول'], [!$('m-plate').value.trim(), 'اكتب نمرة العربية البديلة'],
+    [!seats, 'اكتب عدد الكراسي'], [!$('m-sup').value.trim(), 'اكتب المورد'], [!$('m-drv').value.trim(), 'اكتب اسم السواق'],
+    [pax === null, 'اكتب عدد الركاب'], [!$('m-reason').value, 'اختار السبب'], [!mfiles.some(f => f.type.startsWith('image')), 'صورة العربية عند البوابة إجباري']];
+  const miss = need.find(x => x[0]);
+  if (miss) return err('m-err', miss[1]);
+  $('m-go').disabled = true; $('m-go').textContent = 'بنسجّل...';
+  const { data, error } = await sb.rpc('manual_scan', {
+    p_line_code: $('m-line').value, p_shift_id: $('m-shift').value, p_date: $('m-date').value, p_arrived: $('m-time').value,
+    p_plate: $('m-plate').value, p_vehicle_type: $('m-type').value, p_seats: seats, p_supplier: $('m-sup').value,
+    p_driver_name: $('m-drv').value, p_driver_phone: $('m-dphone').value, p_passengers: pax,
+    p_reason: $('m-reason').value, p_note: $('m-note').value || null, p_make_default: $('m-default').checked });
+  if (error) { $('m-go').disabled = false; $('m-go').textContent = 'تسجيل الحضور'; return err('m-err', cleanMsg(error)); }
+  const bad = await uploadFiles(data.scan_id, mfiles);
+  $('m-go').disabled = false; $('m-go').textContent = 'تسجيل الحضور';
+  $('m-ok').textContent = `اتسجّل ✓ ${data.line.code} · ${data.line.name} · وصل ${data.arrived_local}` +
+    (data.delay_min > 0 ? ' · متأخر ' + fmtDelay(data.delay_min) : ' · في الميعاد') + (data.penalty ? ' · ' + data.penalty.label : '') +
+    (bad ? ` · ${bad} من الملفات ماترفعتش، ضيفها تاني من مراجعة الوردية` : '');
+  $('m-ok').hidden = false;
+  ['m-plate', 'm-seats', 'm-sup', 'm-drv', 'm-dphone', 'm-pax', 'm-note'].forEach(id => $(id).value = '');
+  $('m-reason').value = ''; $('m-default').checked = false; mfiles = []; mDrawAtt(); mPax();
+  mLines();
+};
 
 if (DEMO) {
   const n = document.createElement('p');
