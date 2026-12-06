@@ -125,6 +125,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 .seg button.on{background:var(--accent-soft);color:var(--accent)}
 @media (min-width:900px){.wrap.wide #r-go{max-width:220px}.wrap.wide .rfil{grid-template-columns:repeat(3,minmax(0,220px))}.wrap.wide .seg{max-width:460px}}
 .kpis.rk{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpis.rk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (min-width:600px){.kpis.rk{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:900px){.wrap.wide .kpis.rk{grid-template-columns:repeat(7,minmax(0,1fr))}}
 #r-out{display:flex;flex-direction:column;gap:12px}
@@ -1248,8 +1249,8 @@ function rDraw() {
       <div class="k-good"><b>${st.punct}%</b><span>الالتزام بالمواعيد</span></div>
       <div class="k-warn"><b>${num(st.late)}</b><span>رحلة متأخرة</span></div>
       <div class="k-crit"><b>${num(st.absent)}</b><span>غياب</span></div>
-      <div><b class="hm">${hm(st.delayMin)}</b><span>إجمالي التأخير (ساعة:دقيقة)</span></div>
-      <div><b>${num(st.penN)}</b><span>خصم${st.penAmt ? ' · ' + num(st.penAmt) + ' ج' : ''}${st.penNoAmt ? ' · ' + st.penNoAmt + ' من غير سعر' : ''}</span></div>
+      <div title="ساعات:دقايق"><b class="hm">${hm(st.delayMin)}</b><span>التأخير (س:د)</span></div>
+      <div title="${st.penNoAmt ? st.penNoAmt + ' خصم من غير سعر يوم' : ''}"><b>${num(st.penN)}</b><span>خصم${st.penAmt ? ' · ' + num(st.penAmt) + ' ج' : ''}</span></div>
       <div><b>${st.occAvg == null ? '—' : st.occAvg + '%'}</b><span>متوسط الإشغال</span></div>
     </div>
     <div class="row rbtns"><button class="btn2 mini" id="r-print">طباعة / PDF</button><button class="btn2 mini" id="r-xlsx">تصدير Excel</button></div>
