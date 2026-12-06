@@ -84,8 +84,31 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 .mini{width:auto;padding:6px 12px;font-size:13px}
 .btn3{background:transparent;border:1px solid var(--warn);color:var(--warn);font-weight:600}
 .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (min-width:760px){.wrap.wide{max-width:900px}.list{display:grid;grid-template-columns:1fr 1fr;gap:10px}}
 .list{display:flex;flex-direction:column;gap:8px}
+.filters .f-client{grid-column:1/-1}
+@media (max-width:899px){.filters{grid-template-columns:1fr 1fr}}
+/* الكمبيوتر: شاشة الحركة أعرض وبجدول */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px;min-width:980px}
+.tbl th,.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{background:var(--sunk);color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap;position:sticky;top:0}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td small{display:block;color:var(--muted);font-size:12px}
+.tbl tr.late td{background:rgba(230,166,58,.05)}.tbl tr.abs td{background:rgba(235,98,99,.05)}
+.tbl .pills{flex-direction:column;align-items:flex-start;gap:4px}.tbl .pills span,.tbl .mini{white-space:nowrap}
+.tbl a{color:var(--accent);font-weight:600;text-decoration:none;margin-inline-end:8px;white-space:nowrap}
+.tbl tr.erow td{background:var(--sunk)}
+.tbl .edit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbl .edit input{width:auto}
+@media (min-width:900px){
+  .wrap.wide{max-width:1240px;padding-inline:24px}
+  .wrap.wide .tabs{max-width:420px}
+  .wrap.wide .filters{grid-template-columns:repeat(3,minmax(0,220px))}
+  .wrap.wide .filters .f-client{grid-column:auto}
+  .wrap.wide .kpis{grid-template-columns:repeat(4,minmax(0,180px))}
+  .wrap.wide .acts2{grid-template-columns:repeat(2,minmax(0,200px));justify-content:start}
+}
 [hidden]{display:none!important}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
@@ -114,13 +137,14 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   <section class="scr" id="v-ops" hidden>
     <div class="ptop"><span>مراجعة الوردية</span><span class="chip" id="o-status">—</span></div>
     <div class="filters">
-      <label>العميل<select id="o-client"></select></label>
+      <label class="f-client">العميل<select id="o-client"></select></label>
       <label>الوردية<select id="o-shift"></select></label>
       <label>اليوم<input id="o-date" type="date"></label>
     </div>
     <div class="kpis"><div class="k-good"><b id="k-ok">0</b><span>في الميعاد</span></div><div class="k-warn"><b id="k-late">0</b><span>متأخرة</span></div><div class="k-crit"><b id="k-abs">0</b><span>غياب</span></div><div><b id="k-wait">0</b><span>لسه</span></div></div>
     <div class="err" id="o-err" hidden></div>
     <div class="list" id="o-list"></div>
+    <div class="tbl" id="o-table" hidden></div>
     <div class="acts2"><button class="btn2" id="o-close">قفل الوردية</button><button class="btn" id="o-approve">اعتماد</button></div>
     <p class="muted" id="o-hint" style="margin:0"></p>
   </section>
@@ -508,8 +532,12 @@ function drawBoard() {
   rows.forEach(({ t }) => { if (!t) wait++; else if (t.method === 'absent') abs++; else if (t.penalty_id) late++; else ok++; });
   $('k-ok').textContent = ok; $('k-late').textContent = late; $('k-abs').textContent = abs; $('k-wait').textContent = wait;
 
-  $('o-list').innerHTML = rows.length ? rows.map(({ l, t }) => tripCard(l, t, att.filter(a => t && a.scan_id === t.scan_id), locked)).join('')
-    : '<p class="muted">مفيش خطوط على الوردية دي.</p>';
+  const desk = isDesk.matches;
+  $('o-list').hidden = desk; $('o-table').hidden = !desk || !rows.length;
+  $('o-list').innerHTML = !rows.length ? '<p class="muted">مفيش خطوط على الوردية دي.</p>'
+    : desk ? '' : rows.map(({ l, t }) => tripCard(l, t, att.filter(a => t && a.scan_id === t.scan_id), locked)).join('');
+  if (!rows.length && desk) $('o-list').hidden = false;
+  $('o-table').innerHTML = desk && rows.length ? tripTable(rows, att, locked) : '';
 
   $('o-close').hidden = !report || st !== 'open';
   $('o-approve').hidden = !report || !['closed', 'in_review'].includes(st);
@@ -517,6 +545,39 @@ function drawBoard() {
     : st === 'open' ? 'لما تقفل الوردية، أي خط ماوصلش بيتسجّل غياب بخصمه. ولو عربية وصلت بعد كده وقبل الاعتماد، الغياب بيتحوّل لوصول.'
     : st === 'closed' || st === 'in_review' ? 'راجع الخصومات، وعدّل أو الغي أي خصم بمبرر، وبعدها اعتمد. بعد الاعتماد التقرير بيظهر للعميل.'
     : 'التقرير ده اتعتمد' + (report.approved_at ? ' ' + new Date(report.approved_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '') + '، وأي تعديل بعد كده بيبقى عن طريق اعتراض.';
+}
+// الكمبيوتر: جدول، كل خط في صف
+const isDesk = matchMedia('(min-width: 900px)');
+isDesk.addEventListener('change', () => { if (board && !$('v-ops').hidden) drawBoard(); });
+function tripTable(rows, att, locked) {
+  const head = ['الخط', 'السواق والعربية', 'الحالة', 'الوصول', 'الركاب', 'الموقع', 'الخصم', 'السبب والملحوظة', 'مرفقات', ''];
+  const body = rows.map(({ l, t }) => {
+    const a = att.filter(x => t && x.scan_id === t.scan_id);
+    let pill = '<span class="p-mut">لسه ماوصلتش</span>', cls = '';
+    if (t && t.method === 'absent') { pill = '<span class="p-crit">غياب</span>'; cls = 'abs'; }
+    else if (t) { pill = t.penalty_id ? `<span class="p-warn">متأخر ${t.delay_min} د</span>` : '<span class="p-good">في الميعاد</span>'; if (t.penalty_id) cls = 'late'; }
+    if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
+    const live = t && t.method !== 'absent';
+    const pen = t && t.penalty_id ? `${esc(t.penalty_label)} <b>${t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج'}</b>${t.penalty_amount != null ? '<small>' + t.penalty_amount + ' ج</small>' : ''}<small>${PSTATUS[t.penalty_status] || ''}${t.penalty_justification ? ' · ' + esc(t.penalty_justification) : ''}</small>` : '—';
+    const canEdit = t && t.penalty_id && !locked && t.penalty_status !== 'cancelled';
+    const row = `<tr class="${cls}">
+      <td><b>${esc(l.code)}</b><small>${esc(l.name)}</small></td>
+      <td>${t ? esc(t.driver_name || '—') + '<small>' + esc(t.vehicle_label || '') + '</small>' : '—'}</td>
+      <td><span class="pills">${pill}</span></td>
+      <td class="n">${live ? esc(t.arrived_local || '—') + (t.confirmed ? '' : '<small style="color:var(--warn)">ماتأكدتش</small>') : '—'}</td>
+      <td class="n">${live && t.passengers != null ? t.passengers + (t.seats ? '/' + t.seats : '') : '—'}</td>
+      <td class="n">${live && LOC[t.location_status] ? LOC[t.location_status] + (t.distance_m != null ? '<small>' + t.distance_m + ' م</small>' : '') : '—'}</td>
+      <td>${pen}</td>
+      <td>${t ? esc([t.reason, t.note].filter(Boolean).join(' · ')) || '—' : '—'}</td>
+      <td>${a.map(x => `<a href="#" data-file="${esc(x.storage_path)}">${x.kind === 'video' ? 'فيديو' : 'صورة'}</a>`).join('') || '—'}</td>
+      <td>${canEdit ? `<button class="btn3 mini" data-edit="${t.penalty_id}">تعديل الخصم</button>` : ''}</td></tr>`;
+    const edit = canEdit ? `<tr class="erow" id="e-${t.penalty_id}" hidden><td colspan="10"><div class="edit">
+      <input type="text" inputmode="numeric" id="er-${t.penalty_id}" placeholder="النسبة %" value="${t.penalty_kind === 'percent' ? t.penalty_rate : ''}" style="width:110px">
+      <input id="ej-${t.penalty_id}" placeholder="المبرر (إجباري)" style="flex:1;min-width:240px">
+      <button class="btn mini" data-save="${t.penalty_id}">حفظ النسبة</button><button class="btn3 mini" data-cancel="${t.penalty_id}">إلغاء الخصم</button></div></td></tr>` : '';
+    return row + edit;
+  }).join('');
+  return `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
 }
 function rank(t) { return !t ? 2 : t.method === 'absent' ? 1 : t.penalty_id ? 0 : 3; }
 
@@ -544,7 +605,9 @@ function tripCard(l, t, att, locked) {
   return `<div class="trip"><div class="h"><strong>${esc(l.code)} · ${esc(l.name)}</strong><span class="pills">${pill}</span></div>${meta}${why}${files}${edit}</div>`;
 }
 
-$('o-list').addEventListener('click', async e => {
+$('o-table').addEventListener('click', e => onBoardClick(e));
+$('o-list').addEventListener('click', e => onBoardClick(e));
+async function onBoardClick(e) {
   const b = e.target.closest('[data-edit],[data-save],[data-cancel],[data-file]');
   if (!b) return;
   e.preventDefault();
@@ -559,7 +622,7 @@ $('o-list').addEventListener('click', async e => {
   b.disabled = false;
   if (error) return err('o-err', cleanMsg(error));
   loadBoard();
-});
+}
 $('o-close').onclick = async () => {
   $('o-close').disabled = true;
   const { data, error } = await api.close(board.report.id);
