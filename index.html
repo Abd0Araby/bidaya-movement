@@ -109,6 +109,14 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   .wrap.wide .kpis{grid-template-columns:repeat(4,minmax(0,180px))}
   .wrap.wide .acts2{grid-template-columns:repeat(2,minmax(0,200px));justify-content:start}
 }
+.ulist{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:900px){.ulist{grid-template-columns:repeat(3,minmax(0,1fr))}.uform{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.uform{display:grid;grid-template-columns:1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{flex-direction:row;align-items:center;gap:6px;background:var(--sunk);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--fg);cursor:pointer}
+.chips input{width:auto;margin:0}
+.secret{background:var(--good-soft);border:1px solid var(--good);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.secret b{font-family:var(--fd);font-size:26px;letter-spacing:.12em;direction:ltr;text-align:center;color:var(--good)}
 [hidden]{display:none!important}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
@@ -131,7 +139,29 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   </section>
 
   <!-- تبديل بين البصمة والحركة (للحركة والأدمن) -->
-  <div class="tabs" id="tabs" hidden><button id="t-scan" class="on">البصمة</button><button id="t-ops">مراجعة الوردية</button></div>
+  <div class="tabs" id="tabs" hidden><button data-tab="scan" class="on">البصمة</button><button data-tab="ops">مراجعة الوردية</button><button data-tab="users" hidden>المستخدمين</button></div>
+
+  <!-- المستخدمين: للأدمن بس -->
+  <section class="scr" id="v-users" hidden>
+    <div class="ptop"><span>إضافة مستخدم</span><span class="chip">الأدمن</span></div>
+    <div class="uform">
+      <label>الاسم<input id="u-name" placeholder="مثلاً: محمد أحمد"></label>
+      <label>الإيميل أو رقم الموبايل<input id="u-login" dir="ltr" placeholder="01xxxxxxxxx أو name@mail.com"></label>
+      <label>الدور<select id="u-role">
+        <option value="scanner">مسجّل بصمة (أمن أو مشرف)</option><option value="operator">موظف الحركة</option>
+        <option value="customer_service">خدمة العملاء</option><option value="client_ops">مسئول الحركة عند العميل</option>
+        <option value="accounts">الحسابات</option><option value="admin">مدير النظام</option></select></label>
+    </div>
+    <div><div class="muted" style="margin-bottom:6px" id="u-clabel">العملاء</div><div class="chips" id="u-clients"></div></div>
+    <p class="muted" style="margin:0" id="u-hint">رقم الموبايل: بيطلع باسورد مؤقت تديه للشخص، ويغيّره أول ما يدخل. الإيميل: بتوصله دعوة يختار منها الباسورد.</p>
+    <div class="err" id="u-err" hidden></div>
+    <div class="secret" id="u-secret" hidden></div>
+    <button class="btn" id="u-add">إضافة</button>
+  </section>
+  <section class="scr" id="v-users2" hidden>
+    <div class="ptop"><span>المستخدمين</span><span class="chip" id="u-count"></span></div>
+    <div class="ulist" id="u-list"></div>
+  </section>
 
   <!-- شاشة الحركة: مراجعة الوردية واعتمادها -->
   <section class="scr" id="v-ops" hidden>
@@ -152,7 +182,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   <!-- اختيار باسورد: من رسالة الدعوة أو نسيت الباسورد -->
   <section class="scr" id="v-pass" hidden>
     <div class="ptop"><span>البداية</span><span class="chip">باسورد جديد</span></div>
-    <p class="muted" style="margin:0">اختار الباسورد اللي هتدخل بيه بعد كده.</p>
+    <p class="muted" style="margin:0">اختار الباسورد اللي هتدخل بيه بعد كده. لو معاك باسورد مؤقت من الأدمن، لازم تغيّره دلوقتي.</p>
     <label>الباسورد<input id="pw1" type="password" autocomplete="new-password" dir="ltr"></label>
     <label>اكتبه تاني<input id="pw2" type="password" autocomplete="new-password" dir="ltr"></label>
     <div class="err" id="pw-err" hidden></div>
@@ -248,14 +278,14 @@ function demoClient() {
   };
 }
 const $ = id => document.getElementById(id);
-const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops'];
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users'];
 const show = v => views.forEach(x => $(x).hidden = x !== v);
 const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
 const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
 
 const deviceId = (() => { try { let d = localStorage.getItem('bdy_device'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('bdy_device', d); } return d; } catch { return null; } })();
 let pendingCode = new URLSearchParams(location.search).get('r');
-let scan = null, pax = null, qr = null, files = [], myRole = null;
+let scan = null, pax = null, qr = null, files = [], myRole = null, myId = null;
 
 function toEmail(id) {
   id = id.trim();
@@ -278,12 +308,14 @@ async function boot() {
     return;
   }
   const { data: role } = await sb.rpc('my_role');
-  myRole = role;
+  myRole = role; myId = session.user && session.user.id;
   $('who').textContent = ({scanner:'مسجّل بصمة',operator:'الحركة',admin:'مدير النظام',customer_service:'خدمة العملاء',client_ops:'مسئول العميل',accounts:'الحسابات'})[role] || 'الحساب لسه مش متفعّل';
   $('who').hidden = false;
   $('tabs').hidden = !['operator','admin'].includes(role);
+  document.querySelector('#tabs [data-tab="users"]').hidden = !allowed('users');
+  if (session.user && session.user.user_metadata && session.user.user_metadata.must_change) return show('v-pass');
   if (pendingCode) { const c = pendingCode; pendingCode = null; history.replaceState(null, '', location.pathname); return doScan(c); }
-  show('v-home');
+  go(location.hash.slice(1) || 'scan');
 }
 
 $('l-go').onclick = async () => {
@@ -300,13 +332,13 @@ $('pw-go').onclick = async () => {
   if (a.length < 8) return err('pw-err', 'الباسورد لازم يبقى 8 حروف أو أرقام على الأقل');
   if (a !== b) return err('pw-err', 'الباسوردين مش زي بعض');
   $('pw-go').disabled = true;
-  const { error } = await sb.auth.updateUser({ password: a });
+  const { error } = await sb.auth.updateUser({ password: a, data: { must_change: false } });
   $('pw-go').disabled = false;
   if (error) return err('pw-err', cleanMsg(error));
   boot();
 };
 $('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('l-go').click(); });
-$('h-out').onclick = async () => { await sb.auth.signOut(); $('who').hidden = true; show('v-login'); };
+$('h-out').onclick = async () => { await sb.auth.signOut(); $('who').hidden = true; $('tabs').hidden = true; $('v-users2').hidden = true; myRole = null; history.replaceState(null, '', location.pathname); show('v-login'); };
 
 // الكاميرا جوه الصفحة
 $('h-scan').onclick = async () => {
@@ -484,7 +516,6 @@ const api = DEMO ? demoApi() : realApi;
 function cairoToday() { return new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); }
 
 async function openOps() {
-  $('t-ops').classList.add('on'); $('t-scan').classList.remove('on');
   document.querySelector('.wrap').classList.add('wide');
   show('v-ops');
   if (!$('o-client').options.length) {
@@ -500,12 +531,21 @@ async function loadShifts() {
   $('o-shift').innerHTML = ss.map(x => `<option value="${x.id}">${esc(x.name)} · ${String(x.arrival_time).slice(0, 5)}</option>`).join('');
 }
 function closeOps() {
-  $('t-scan').classList.add('on'); $('t-ops').classList.remove('on');
   document.querySelector('.wrap').classList.remove('wide');
   show('v-home');
 }
-$('t-ops').onclick = openOps;
-$('t-scan').onclick = closeOps;
+// التنقل: كل تاب ليه لينك مباشر (#scan, #ops, #users)
+const TABS = { scan: closeOps, ops: openOps, users: openUsers };
+function allowed(tab) { return tab === 'scan' || (tab === 'ops' && ['operator', 'admin'].includes(myRole)) || (tab === 'users' && myRole === 'admin' && !DEMO); }
+function go(tab) {
+  if (!allowed(tab)) tab = 'scan';
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('v-users2').hidden = tab !== 'users';
+  if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+  TABS[tab]();
+}
+document.querySelectorAll('#tabs [data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (myRole && TABS[t]) go(t); });
 $('o-client').onchange = async () => { await loadShifts(); loadBoard(); };
 $('o-shift').onchange = loadBoard;
 $('o-date').onchange = loadBoard;
@@ -665,6 +705,93 @@ function demoApi() {
     adjust: (id, why, cancel, rate) => { st.pen[id] = { why, status: cancel ? 'cancelled' : 'calculated', rate: cancel ? undefined : rate }; return ok({}); }
   };
 }
+
+// ================= المستخدمين (للأدمن) =================
+const ROLE_AR = { admin: 'مدير النظام', operator: 'موظف الحركة', customer_service: 'خدمة العملاء', accounts: 'الحسابات', scanner: 'مسجّل بصمة', client_ops: 'مسئول العميل' };
+let allClients = [];
+async function openUsers() {
+  document.querySelector('.wrap').classList.add('wide');
+  show('v-users'); $('v-users2').hidden = false;
+  allClients = await api.clients();
+  $('u-clients').innerHTML = allClients.map(c => `<label><input type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('') || '<span class="muted">مفيش عملاء</span>';
+  roleHint();
+  loadUsers();
+}
+function roleHint() {
+  const r = $('u-role').value;
+  $('u-clabel').textContent = r === 'admin' || r === 'accounts' ? 'العملاء (مش لازم، الدور ده بيشوف كل العملاء)' : 'العملاء اللي يشوفهم (لازم واحد على الأقل)';
+}
+$('u-role').onchange = roleHint;
+async function loadUsers() {
+  $('u-list').innerHTML = '<p class="muted"><span class="spin"></span></p>';
+  const { data, error } = await sb.rpc('admin_list_users');
+  if (error) { $('u-list').innerHTML = ''; return err('u-err', cleanMsg(error)); }
+  $('u-count').textContent = data.length + ' مستخدم';
+  $('u-list').innerHTML = data.map(userCard).join('');
+}
+function userCard(u) {
+  const st = !u.active ? '<span class="p-crit">موقوف</span>' : u.invited ? '<span class="p-warn">الدعوة لسه ماتقبلتش</span>'
+    : u.must_change ? '<span class="p-warn">لسه ماغيّرش الباسورد المؤقت</span>' : '<span class="p-good">مفعّل</span>';
+  const last = u.last_sign_in_at ? 'آخر دخول ' + new Date(u.last_sign_in_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'مادخلش لسه';
+  const me = u.id === myId;
+  return `<div class="trip" data-u="${u.id}">
+    <div class="h"><strong>${esc(u.full_name || '—')}${me ? ' (إنت)' : ''}</strong><span class="pills">${st}</span></div>
+    <div class="m" dir="ltr" style="text-align:right">${esc(u.login || '')}</div>
+    <div class="m"><b>${ROLE_AR[u.role] || u.role}</b>${u.client_names.length ? ' · ' + u.client_names.map(esc).join('، ') : (['admin', 'accounts'].includes(u.role) ? ' · كل العملاء' : ' · <b style="color:var(--warn)">مش مربوط بعميل</b>')}</div>
+    <div class="m">${last}</div>
+    ${me ? '' : `<div class="row"><button class="btn2 mini" data-uedit="${u.id}">تعديل</button><button class="btn3 mini" data-ureset="${u.id}">باسورد جديد</button></div>
+    <div class="edit" id="ue-${u.id}" hidden>
+      <label>الدور<select id="ur-${u.id}">${Object.entries(ROLE_AR).map(([k, v]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <div class="chips" id="uc-${u.id}">${allClients.map(c => `<label><input type="checkbox" value="${c.id}" ${u.client_ids.includes(c.id) ? 'checked' : ''}>${esc(c.name)}</label>`).join('')}</div>
+      <div class="chips"><label><input type="checkbox" id="ua-${u.id}" ${u.active ? 'checked' : ''}>الحساب مفعّل</label></div>
+      <button class="btn mini" data-usave="${u.id}" data-name="${esc(u.full_name || '')}">حفظ</button>
+    </div><div class="secret" id="us-${u.id}" hidden></div>`}
+  </div>`;
+}
+const fnCall = async body => {
+  const { data, error } = await sb.functions.invoke('admin-users', { body });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} return { error: { message: m } }; }
+  return { data };
+};
+$('u-add').onclick = async () => {
+  err('u-err'); $('u-secret').hidden = true;
+  const ids = [...document.querySelectorAll('#u-clients input:checked')].map(i => i.value);
+  $('u-add').disabled = true; $('u-add').textContent = 'بنضيف...';
+  const { data, error } = await fnCall({ action: 'create', full_name: $('u-name').value, login: $('u-login').value, role: $('u-role').value, client_ids: ids });
+  $('u-add').disabled = false; $('u-add').textContent = 'إضافة';
+  if (error) return err('u-err', cleanMsg(error));
+  $('u-secret').innerHTML = data.temp_password
+    ? `اتضاف ✓ ادّي البيانات دي لـ${esc($('u-name').value)}، وهيغيّر الباسورد أول ما يدخل:<div>اللينك: <span dir="ltr">${esc(location.origin + location.pathname)}</span></div><div>رقم الموبايل: <span dir="ltr">${esc(data.login)}</span></div><b>${esc(data.temp_password)}</b><span class="muted">الباسورد ده مش هيظهر تاني. لو ضاع، اعمل "باسورد جديد".</span>`
+    : `اتضاف ✓ اتبعتت دعوة على ${esc(data.login)}، يختار منها الباسورد.`;
+  $('u-secret').hidden = false;
+  $('u-name').value = ''; $('u-login').value = ''; document.querySelectorAll('#u-clients input').forEach(i => i.checked = false);
+  loadUsers();
+};
+$('u-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-uedit],[data-usave],[data-ureset]');
+  if (!b) return;
+  err('u-err');
+  if (b.dataset.uedit) { const f = $('ue-' + b.dataset.uedit); f.hidden = !f.hidden; return; }
+  if (b.dataset.usave) {
+    const id = b.dataset.usave;
+    const ids = [...document.querySelectorAll('#uc-' + id + ' input:checked')].map(i => i.value);
+    b.disabled = true;
+    const { error } = await sb.rpc('admin_set_user', { p_user_id: id, p_full_name: b.dataset.name || null, p_role: $('ur-' + id).value, p_active: $('ua-' + id).checked, p_client_ids: ids });
+    b.disabled = false;
+    if (error) return err('u-err', cleanMsg(error));
+    return loadUsers();
+  }
+  if (b.dataset.ureset) {
+    const id = b.dataset.ureset;
+    b.disabled = true;
+    const { data, error } = await fnCall({ action: 'reset', user_id: id });
+    b.disabled = false;
+    if (error) return err('u-err', cleanMsg(error));
+    const box = $('us-' + id);
+    box.innerHTML = data.temp_password ? `الباسورد المؤقت الجديد:<b>${esc(data.temp_password)}</b><span class="muted">هيغيّره أول ما يدخل.</span>` : 'اتبعتله إيميل يختار منه باسورد جديد.';
+    box.hidden = false;
+  }
+});
 
 if (DEMO) {
   const n = document.createElement('p');
