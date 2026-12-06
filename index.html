@@ -200,7 +200,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
     <button class="btn2" id="h-stop" hidden>اقفل الكاميرا</button>
     <div class="row"><input id="h-code" placeholder="أو اكتب الكود" inputmode="numeric" dir="ltr"><button class="btn2" id="h-go" style="width:110px">تمام</button></div>
     <div class="err" id="h-err" hidden></div>
-    <button class="link" id="h-out">تسجيل خروج</button>
+    <div class="row" style="justify-content:center"><button class="link" id="h-pass">تغيير الباسورد</button><button class="link" id="h-out">تسجيل خروج</button></div>
   </section>
 
   <!-- جاري -->
@@ -241,6 +241,8 @@ const SUPABASE_URL = 'https://ucurcnxqwcxxkfakboaq.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_m3z0mWq8p3dmbEKh7ykLZw_R0DY9z_x';
 const PHONE_DOMAIN = 'phone.bidaya.app';   // رقم الموبايل بيتحوّل لإيميل داخلي: 010xxxxxxxx@phone.bidaya.app
 
+// لينك الدعوة أو استرجاع الباسورد: لازم يتقرا قبل ما مكتبة Supabase تمسحه من العنوان
+const authType = (location.hash.match(/type=([a-z_]+)/) || location.search.match(/type=([a-z_]+)/) || [])[1];
 const DEMO = !!window.BDY_DEMO;   // نسخة العرض: بيانات تجريبية من غير اتصال بقاعدة البيانات
 const sb = DEMO ? demoClient() : supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
@@ -296,12 +298,12 @@ function toEmail(id) {
   return id;
 }
 
-// لينك الدعوة أو استرجاع الباسورد بيرجع بـ type في الـhash
-const authType = (location.hash.match(/type=([a-z_]+)/) || [])[1];
+let needPass = authType === 'invite' || authType === 'recovery';
+if (!DEMO) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { needPass = true; show('v-pass'); } });
 async function boot() {
   const { data: { session } } = await sb.auth.getSession();
-  if (session && (authType === 'invite' || authType === 'recovery')) {
-    history.replaceState(null, '', location.pathname + location.search);
+  if (session && needPass) {
+    history.replaceState(null, '', location.pathname);
     return show('v-pass');
   }
   if (!session) {
@@ -337,6 +339,7 @@ $('pw-go').onclick = async () => {
   const { error } = await sb.auth.updateUser({ password: a, data: { must_change: false } });
   $('pw-go').disabled = false;
   if (error) return err('pw-err', cleanMsg(error));
+  needPass = false; $('pw1').value = ''; $('pw2').value = '';
   boot();
 };
 // نسيت الباسورد: الإيميل بتوصله رسالة يختار منها باسورد جديد، ورقم الموبايل الأدمن بيعمله باسورد جديد
@@ -353,6 +356,7 @@ $('l-forgot').onclick = async () => {
   $('l-sent').hidden = false;
 };
 $('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('l-go').click(); });
+$('h-pass').onclick = () => { err('pw-err'); show('v-pass'); };
 $('h-out').onclick = async () => { await sb.auth.signOut(); $('who').hidden = true; $('tabs').hidden = true; $('v-users2').hidden = true; myRole = null; history.replaceState(null, '', location.pathname); show('v-login'); };
 
 // الكاميرا جوه الصفحة
