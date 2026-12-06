@@ -163,7 +163,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
       <div class="pax"><span>عدد الركاب</span><input id="p-n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="—" autocomplete="off" aria-label="عدد الركاب"><small id="p-occ"></small></div>
       <select id="r-sel" hidden aria-label="سبب التأخير"><option value="">سبب التأخير: اختار ▾</option><option value="زحمة على الطريق">سبب التأخير: زحمة على الطريق ▾</option><option value="عطل في العربية">سبب التأخير: عطل في العربية ▾</option><option value="تأخير السواق">سبب التأخير: تأخير السواق ▾</option><option value="حادثة على الطريق">سبب التأخير: حادثة على الطريق ▾</option><option value="شبورة">سبب التأخير: شبورة ▾</option><option value="سبب تاني">سبب التأخير: سبب تاني ▾</option></select>
       <textarea id="n-txt" placeholder="ملحوظة: مثلاً العربية وصلت ومعاها 12 راكب، والسواق قال فيه حادثة عند فايد." aria-label="ملحوظة"></textarea>
-      <div class="att" id="att"><span class="thumb" id="att-cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><label class="add">+ صورة<input type="file" accept="image/*" capture="environment" id="f-photo"></label><label class="add">+ فيديو<input type="file" accept="video/*" capture="environment" id="f-video"></label></div>
+      <div class="att" id="att"><span class="thumb" id="att-cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><label class="add">+ صورة<input type="file" accept="image/*" multiple id="f-photo"></label><label class="add">+ فيديو<input type="file" accept="video/*" multiple id="f-video"></label></div>
       <div class="err" id="s-err" hidden></div>
       <button class="btn" id="s-save">تسجيل البصمة</button>
     </div>
@@ -421,11 +421,13 @@ function drawAtt() {
     $('att').insertBefore(t, $('att').querySelector('.add'));
   });
 }
+// من جاليري الموبيل، وينفع يختار أكتر من ملف مرة واحدة
 ['f-photo', 'f-video'].forEach(id => $(id).addEventListener('change', e => {
-  const f = e.target.files[0]; e.target.value = '';
-  if (!f) return;
-  if (f.size > 60 * 1024 * 1024) return err('s-err', 'الملف كبير أوي، الفيديو لحد دقيقة');
-  files.push(f); drawAtt();
+  const picked = [...e.target.files]; e.target.value = '';
+  let big = 0;
+  picked.forEach(f => { if (f.size > 60 * 1024 * 1024) big++; else files.push(f); });
+  err('s-err', big ? (big === 1 ? 'فيه ملف' : 'فيه ' + big + ' ملفات') + ' أكبر من 60 ميجا ومااتضافش' : '');
+  drawAtt();
 }));
 $('s-next').onclick = () => { scan = null; show('v-home'); };
 $('f-back').onclick = () => show('v-home');
