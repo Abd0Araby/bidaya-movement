@@ -20,6 +20,7 @@ body{overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bott
 .brand{display:flex;align-items:center;gap:12px}
 .logo{background:#fff;border-radius:16px;padding:6px 8px;display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
 .logo img{height:52px;width:auto;display:block}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.who .link{padding:2px 6px;font-size:12px}
 .role{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);padding:2px 10px;border-radius:99px;white-space:nowrap}
 .scr{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
 .ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--fd);font-size:17px;font-weight:700}
@@ -117,6 +118,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 .chips input{width:auto;margin:0}
 .secret{background:var(--good-soft);border:1px solid var(--good);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .secret b{font-family:var(--fd);font-size:26px;letter-spacing:.12em;direction:ltr;text-align:center;color:var(--good)}
+.wrap.wide #v-login,.wrap.wide #v-pass,.wrap.wide #v-noaccess{max-width:440px;width:100%;margin-inline:auto}
 [hidden]{display:none!important}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
@@ -125,7 +127,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 </head>
 <body>
 <div class="wrap">
-  <div class="top"><div class="brand"><span class="logo"><img src="assets/logo.png" alt="البداية لخدمات النقل"></span><div><b>بصمة الحركة</b><small>البداية لخدمات النقل</small></div></div><span class="role" id="who" hidden></span></div>
+  <div class="top"><div class="brand"><span class="logo"><img src="assets/logo.png" alt="البداية لخدمات النقل"></span><div><b id="app-title">بصمة الحركة</b><small>البداية لخدمات النقل</small></div></div><div class="who"><span class="role" id="who" hidden></span><span id="top-acts" hidden><button class="link" id="top-pass">تغيير الباسورد</button><button class="link" id="top-out">خروج</button></span></div></div>
 
 
   <!-- تسجيل الدخول -->
@@ -141,7 +143,14 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   </section>
 
   <!-- تبديل بين البصمة والحركة (للحركة والأدمن) -->
-  <div class="tabs" id="tabs" hidden><button data-tab="scan" class="on">البصمة</button><button data-tab="ops">مراجعة الوردية</button><button data-tab="users" hidden>المستخدمين</button></div>
+  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="users" hidden>المستخدمين</button></div>
+
+  <!-- صفحة التشغيل: لو الدور مالوش مكان هنا -->
+  <section class="scr" id="v-noaccess" hidden>
+    <div class="ptop"><span>صفحة التشغيل</span><span class="chip">موظفين البداية</span></div>
+    <p id="na-msg" style="margin:0"></p>
+    <a class="btn" id="na-link" style="text-align:center;text-decoration:none" hidden>افتح صفحة البصمة</a>
+  </section>
 
   <!-- المستخدمين: للأدمن بس -->
   <section class="scr" id="v-users" hidden>
@@ -243,7 +252,10 @@ const PHONE_DOMAIN = 'phone.bidaya.app';   // رقم الموبايل بيتحو
 
 // لينك الدعوة أو استرجاع الباسورد: لازم يتقرا قبل ما مكتبة Supabase تمسحه من العنوان
 const authType = (location.hash.match(/type=([a-z_]+)/) || location.search.match(/type=([a-z_]+)/) || [])[1];
-const DEMO = !!window.BDY_DEMO;   // نسخة العرض: بيانات تجريبية من غير اتصال بقاعدة البيانات
+const DEMO = !!window.BDY_DEMO;
+// صفحتين منفصلين من نفس الكود: البصمة للأمن على /  والتشغيل لموظفين البداية على /ops/
+const MODE = window.BDY_MODE || (/\/ops(\/|$)/.test(location.pathname) ? 'ops' : 'scan');
+const SCAN_URL = location.origin + location.pathname.replace(/ops\/?(index\.html)?$/, '');   // نسخة العرض: بيانات تجريبية من غير اتصال بقاعدة البيانات
 const sb = DEMO ? demoClient() : supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
 
 function demoClient() {
@@ -282,7 +294,7 @@ function demoClient() {
   };
 }
 const $ = id => document.getElementById(id);
-const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users'];
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess'];
 const show = v => views.forEach(x => $(x).hidden = x !== v);
 const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
 const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
@@ -315,11 +327,22 @@ async function boot() {
   myRole = role; myId = session.user && session.user.id;
   $('who').textContent = ({scanner:'مسجّل بصمة',operator:'الحركة',admin:'مدير النظام',customer_service:'خدمة العملاء',client_ops:'مسئول العميل',accounts:'الحسابات'})[role] || 'الحساب لسه مش متفعّل';
   $('who').hidden = false;
-  $('tabs').hidden = !['operator','admin'].includes(role);
-  document.querySelector('#tabs [data-tab="users"]').hidden = !allowed('users');
   if (session.user && session.user.user_metadata && session.user.user_metadata.must_change) return show('v-pass');
-  if (pendingCode) { const c = pendingCode; pendingCode = null; history.replaceState(null, '', location.pathname); return doScan(c); }
-  go(location.hash.slice(1) || 'scan');
+  if (MODE === 'scan') {
+    if (pendingCode) { const c = pendingCode; pendingCode = null; history.replaceState(null, '', location.pathname); return doScan(c); }
+    return show('v-home');
+  }
+  // صفحة التشغيل
+  $('top-acts').hidden = false;
+  if (!['operator', 'admin'].includes(role)) {
+    $('na-msg').textContent = role === 'scanner' ? 'الصفحة دي لموظفين البداية. حسابك لتسجيل البصمة، افتح صفحة البصمة.'
+      : role ? 'صفحة دورك (' + $('who').textContent + ') لسه بتتعمل، وهتظهر هنا.' : 'حسابك لسه مش متفعّل. كلّم مدير النظام.';
+    $('na-link').hidden = role !== 'scanner'; $('na-link').href = SCAN_URL;
+    return show('v-noaccess');
+  }
+  $('tabs').hidden = false;
+  document.querySelector('#tabs [data-tab="users"]').hidden = !allowed('users');
+  go(location.hash.slice(1) || 'ops');
 }
 
 $('l-go').onclick = async () => {
@@ -357,6 +380,9 @@ $('l-forgot').onclick = async () => {
 };
 $('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('l-go').click(); });
 $('h-pass').onclick = () => { err('pw-err'); show('v-pass'); };
+async function logout() { await sb.auth.signOut(); location.replace(location.pathname); }
+$('top-out').onclick = logout;
+$('top-pass').onclick = () => { err('pw-err'); show('v-pass'); };
 $('h-out').onclick = async () => { await sb.auth.signOut(); $('who').hidden = true; $('tabs').hidden = true; $('v-users2').hidden = true; myRole = null; history.replaceState(null, '', location.pathname); show('v-login'); };
 
 // الكاميرا جوه الصفحة
@@ -554,17 +580,17 @@ function closeOps() {
   show('v-home');
 }
 // التنقل: كل تاب ليه لينك مباشر (#scan, #ops, #users)
-const TABS = { scan: closeOps, ops: openOps, users: openUsers };
-function allowed(tab) { return tab === 'scan' || (tab === 'ops' && ['operator', 'admin'].includes(myRole)) || (tab === 'users' && myRole === 'admin' && !DEMO); }
+const TABS = { ops: openOps, users: openUsers };
+function allowed(tab) { return (tab === 'ops' && ['operator', 'admin'].includes(myRole)) || (tab === 'users' && myRole === 'admin' && !DEMO); }
 function go(tab) {
-  if (!allowed(tab)) tab = 'scan';
+  if (!allowed(tab)) tab = 'ops';
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
   $('v-users2').hidden = tab !== 'users';
   if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
   TABS[tab]();
 }
 document.querySelectorAll('#tabs [data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
-window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (myRole && TABS[t]) go(t); });
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (MODE === 'ops' && myRole && TABS[t]) go(t); });
 $('o-client').onchange = async () => { await loadShifts(); loadBoard(); };
 $('o-shift').onchange = loadBoard;
 $('o-date').onchange = loadBoard;
@@ -817,6 +843,11 @@ if (DEMO) {
   n.className = 'note';
   n.textContent = 'نسخة تجريبية: أي إيميل وباسورد، وجرّب الأكواد 6000 (متأخر 18 د) أو 6012 أو 90012 (كارت قديم وبرة البوابة) أو 6006. مفيش حاجة بتتسجّل. ودوس "مراجعة الوردية" فوق تشوف شاشة الحركة.';
   document.querySelector('.wrap').append(n);
+}
+if (MODE === 'ops') {
+  document.title = 'التشغيل · البداية';
+  $('app-title').textContent = 'التشغيل';
+  document.querySelector('.wrap').classList.add('wide');
 }
 boot();
 </script>

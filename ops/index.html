@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0A1220">
+<title>بصمة الحركة · البداية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+/* نفس شاشات صفحة التصميم بالوضع الغامق: خلفية كحلي غامق، كروت الموبايل، أزرق فاتح للزراير */
+:root{color-scheme:dark;--bg:#0A1220;--surface:#111C2F;--sunk:#0E182A;--line:#223552;--fg:#E6EDF8;--muted:#94A5C1;--navy:#1B3A73;--accent:#5EA2EC;--accent-soft:#16304F;--warn:#E6A63A;--warn-soft:#33270F;--good:#3CC48F;--good-soft:#11352B;--crit:#EB6263;--crit-soft:#3A1A1E;--fd:"Readex Pro","IBM Plex Sans Arabic",Tahoma,sans-serif;--fb:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--fb);font-size:16px;line-height:1.6}
+body{overflow-x:clip;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:420px;margin:0 auto;padding:16px 14px 32px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 4px 0}
+.top b{display:block;font-family:var(--fd);font-size:24px;line-height:1.2}
+.top small{display:block;color:var(--muted);font-size:13px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{background:#fff;border-radius:16px;padding:6px 8px;display:grid;place-items:center;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.logo img{height:52px;width:auto;display:block}
+.who{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.who .link{padding:2px 6px;font-size:12px}
+.role{font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.scr{background:var(--surface);border:1px solid var(--line);border-radius:28px;padding:18px 16px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ptop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:var(--fd);font-size:17px;font-weight:700}
+.chip{font-family:var(--fb);font-size:11px;font-weight:700;letter-spacing:.04em;background:var(--accent-soft);color:var(--accent);padding:2px 10px;border-radius:99px;white-space:nowrap}
+.ptime{font-size:13px;color:var(--muted)}.ptime b{color:var(--fg);font-variant-numeric:tabular-nums}
+h2{font-family:var(--fd);font-size:17px;margin:0}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+input,select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+input::placeholder,textarea::placeholder{color:#5F7091}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+select{appearance:none;-webkit-appearance:none}
+textarea{min-height:64px;resize:vertical;font-size:14px}
+button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:12px;padding:12px;cursor:pointer;width:100%}
+.btn{background:var(--accent);color:#0A1220}.btn:active{transform:translateY(1px)}.btn:disabled{opacity:.55}
+.btn2{background:transparent;border:1px solid var(--accent);color:var(--accent);font-weight:600}
+.link{background:none;color:var(--muted);font-weight:500;font-size:13px;padding:4px;width:auto;align-self:center}
+.err{background:var(--crit-soft);color:var(--crit);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.ok{background:var(--good-soft);color:var(--good);border-radius:12px;padding:12px;font-size:15px;font-weight:700;text-align:center}
+.note{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:8px 12px;margin:0;font-size:13px;font-weight:600}
+.route{background:var(--navy);color:#fff;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column}
+.route span{font-size:11px;color:#9CC3F2}.route strong{font-family:var(--fd);font-size:20px;line-height:1.35}.route em{font-style:normal;font-size:12px;color:#C9DBF3}
+dl{margin:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+dl div{display:flex;justify-content:space-between;gap:10px;padding:7px 12px;font-size:13px;border-bottom:1px solid var(--line)}dl div:last-child{border-bottom:0}
+dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:left}
+.pills{display:flex;gap:8px;flex-wrap:wrap}.pills span{font-size:12px;font-weight:700;padding:3px 10px;border-radius:99px}
+.p-warn{background:var(--warn-soft);color:var(--warn)}.p-good{background:var(--good-soft);color:var(--good)}.p-crit{background:var(--crit-soft);color:var(--crit)}.p-mut{background:var(--sunk);color:var(--muted)}
+.pax{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600}
+.pax input{font-family:var(--fd);font-size:20px;font-weight:700;text-align:center;width:96px;padding:6px 8px;direction:ltr}
+.pax small{color:var(--muted);font-weight:500;font-size:12px;min-width:64px;text-align:left}
+.pax>span,.pax small{white-space:nowrap}.pax input{flex:none}
+.top b{white-space:nowrap}
+.att{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.thumb{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#5C7FA8,#2C4A73);overflow:hidden;position:relative;flex:none}
+.thumb img{width:100%;height:100%;object-fit:cover}.thumb svg{width:22px;height:22px}
+.thumb.vd{background:linear-gradient(135deg,#3A4A63,#151F33)}
+.add{border:1.5px dashed var(--accent);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center}
+.add input{display:none}
+.scanbox{border:1.5px dashed var(--accent);border-radius:16px;padding:22px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--accent);font-weight:700;text-align:center;font-size:14px}
+.scanbox svg{width:52px;height:52px}
+.scanbox small{color:var(--muted);font-weight:500;font-size:12px}
+#reader{width:100%;border-radius:14px;overflow:hidden;background:#000}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px}.row input{flex:1;width:auto}.row button{flex:none;width:92px}
+.tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
+.tabs button{background:transparent;color:var(--muted);padding:9px;font-size:14px;border-radius:10px}
+.tabs button.on{background:var(--accent-soft);color:var(--accent)}
+.filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.filters label{font-size:11px}.filters select,.filters input{padding:8px 10px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kpis div{background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:8px 6px;text-align:center;display:flex;flex-direction:column}
+.kpis b{font-family:var(--fd);font-size:22px;line-height:1.2;font-variant-numeric:tabular-nums}.kpis span{font-size:11px;color:var(--muted)}
+.kpis .k-good b{color:var(--good)}.kpis .k-warn b{color:var(--warn)}.kpis .k-crit b{color:var(--crit)}
+.rs{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.trip{background:var(--sunk);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;font-size:13px}
+.trip .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.trip .h strong{font-size:15px;color:var(--fg)}
+.trip .m{color:var(--muted)}.trip .m b{color:var(--fg);font-weight:600}
+.trip .why{color:var(--fg)}
+.trip a{color:var(--accent);font-weight:600;text-decoration:none;margin-inline-end:10px}
+.trip .edit{display:flex;flex-direction:column;gap:6px;margin-top:6px;border-top:1px dashed var(--line);padding-top:8px}
+.trip .edit .row input{width:auto}
+.mini{width:auto;padding:6px 12px;font-size:13px}
+.btn3{background:transparent;border:1px solid var(--warn);color:var(--warn);font-weight:600}
+.acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.list{display:flex;flex-direction:column;gap:8px}
+.filters .f-client{grid-column:1/-1}
+@media (max-width:899px){.filters{grid-template-columns:1fr 1fr}}
+/* الكمبيوتر: شاشة الحركة أعرض وبجدول */
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+.tbl table{border-collapse:collapse;width:100%;font-size:13px;min-width:980px}
+.tbl th,.tbl td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{background:var(--sunk);color:var(--muted);font-weight:600;font-size:12px;white-space:nowrap;position:sticky;top:0}
+.tbl tr:last-child td{border-bottom:0}
+.tbl td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl td small{display:block;color:var(--muted);font-size:12px}
+.tbl tr.late td{background:rgba(230,166,58,.05)}.tbl tr.abs td{background:rgba(235,98,99,.05)}
+.tbl .pills{flex-direction:column;align-items:flex-start;gap:4px}.tbl .pills span,.tbl .mini{white-space:nowrap}
+.tbl a{color:var(--accent);font-weight:600;text-decoration:none;margin-inline-end:8px;white-space:nowrap}
+.tbl tr.erow td{background:var(--sunk)}
+.tbl .edit{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tbl .edit input{width:auto}
+@media (min-width:900px){
+  .wrap.wide{max-width:1240px;padding-inline:24px}
+  .wrap.wide .tabs{max-width:420px}
+  .wrap.wide .filters{grid-template-columns:repeat(3,minmax(0,220px))}
+  .wrap.wide .filters .f-client{grid-column:auto}
+  .wrap.wide .kpis{grid-template-columns:repeat(4,minmax(0,180px))}
+  .wrap.wide .acts2{grid-template-columns:repeat(2,minmax(0,200px));justify-content:start}
+}
+.ulist{display:grid;grid-template-columns:1fr;gap:8px}
+@media (min-width:900px){.ulist{grid-template-columns:repeat(3,minmax(0,1fr))}.uform{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
+.uform{display:grid;grid-template-columns:1fr;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips label{flex-direction:row;align-items:center;gap:6px;background:var(--sunk);border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;color:var(--fg);cursor:pointer}
+.chips input{width:auto;margin:0}
+.secret{background:var(--good-soft);border:1px solid var(--good);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.secret b{font-family:var(--fd);font-size:26px;letter-spacing:.12em;direction:ltr;text-align:center;color:var(--good)}
+.wrap.wide #v-login,.wrap.wide #v-pass,.wrap.wide #v-noaccess{max-width:440px;width:100%;margin-inline:auto}
+[hidden]{display:none!important}
+.spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
+@keyframes s{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="brand"><span class="logo"><img src="../assets/logo.png" alt="البداية لخدمات النقل"></span><div><b id="app-title">بصمة الحركة</b><small>البداية لخدمات النقل</small></div></div><div class="who"><span class="role" id="who" hidden></span><span id="top-acts" hidden><button class="link" id="top-pass">تغيير الباسورد</button><button class="link" id="top-out">خروج</button></span></div></div>
+
+
+  <!-- تسجيل الدخول -->
+  <section class="scr" id="v-login" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip">تسجيل الدخول</span></div>
+    <label>الإيميل أو رقم الموبايل<input id="l-id" autocomplete="username" inputmode="email" dir="ltr"></label>
+    <label>الباسورد<input id="l-pw" type="password" autocomplete="current-password" dir="ltr"></label>
+    <div class="err" id="l-err" hidden></div>
+    <button class="btn" id="l-go">دخول</button>
+    <button class="link" id="l-forgot">نسيت الباسورد؟</button>
+    <div class="ok" id="l-sent" hidden></div>
+    <p class="muted" id="l-code" hidden></p>
+  </section>
+
+  <!-- تبديل بين البصمة والحركة (للحركة والأدمن) -->
+  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="users" hidden>المستخدمين</button></div>
+
+  <!-- صفحة التشغيل: لو الدور مالوش مكان هنا -->
+  <section class="scr" id="v-noaccess" hidden>
+    <div class="ptop"><span>صفحة التشغيل</span><span class="chip">موظفين البداية</span></div>
+    <p id="na-msg" style="margin:0"></p>
+    <a class="btn" id="na-link" style="text-align:center;text-decoration:none" hidden>افتح صفحة البصمة</a>
+  </section>
+
+  <!-- المستخدمين: للأدمن بس -->
+  <section class="scr" id="v-users" hidden>
+    <div class="ptop"><span>إضافة مستخدم</span><span class="chip">الأدمن</span></div>
+    <div class="uform">
+      <label>الاسم<input id="u-name" placeholder="مثلاً: محمد أحمد"></label>
+      <label>الإيميل أو رقم الموبايل<input id="u-login" dir="ltr" placeholder="01xxxxxxxxx أو name@mail.com"></label>
+      <label>الدور<select id="u-role">
+        <option value="scanner">مسجّل بصمة (أمن أو مشرف)</option><option value="operator">موظف الحركة</option>
+        <option value="customer_service">خدمة العملاء</option><option value="client_ops">مسئول الحركة عند العميل</option>
+        <option value="accounts">الحسابات</option><option value="admin">مدير النظام</option></select></label>
+    </div>
+    <div><div class="muted" style="margin-bottom:6px" id="u-clabel">العملاء</div><div class="chips" id="u-clients"></div></div>
+    <p class="muted" style="margin:0" id="u-hint">رقم الموبايل: بيطلع باسورد مؤقت تديه للشخص، ويغيّره أول ما يدخل. الإيميل: بتوصله دعوة يختار منها الباسورد.</p>
+    <div class="err" id="u-err" hidden></div>
+    <div class="secret" id="u-secret" hidden></div>
+    <button class="btn" id="u-add">إضافة</button>
+  </section>
+  <section class="scr" id="v-users2" hidden>
+    <div class="ptop"><span>المستخدمين</span><span class="chip" id="u-count"></span></div>
+    <div class="ulist" id="u-list"></div>
+  </section>
+
+  <!-- شاشة الحركة: مراجعة الوردية واعتمادها -->
+  <section class="scr" id="v-ops" hidden>
+    <div class="ptop"><span>مراجعة الوردية</span><span class="chip" id="o-status">—</span></div>
+    <div class="filters">
+      <label class="f-client">العميل<select id="o-client"></select></label>
+      <label>الوردية<select id="o-shift"></select></label>
+      <label>اليوم<input id="o-date" type="date"></label>
+    </div>
+    <div class="kpis"><div class="k-good"><b id="k-ok">0</b><span>في الميعاد</span></div><div class="k-warn"><b id="k-late">0</b><span>متأخرة</span></div><div class="k-crit"><b id="k-abs">0</b><span>غياب</span></div><div><b id="k-wait">0</b><span>لسه</span></div></div>
+    <div class="err" id="o-err" hidden></div>
+    <div class="list" id="o-list"></div>
+    <div class="tbl" id="o-table" hidden></div>
+    <div class="acts2"><button class="btn2" id="o-close">قفل الوردية</button><button class="btn" id="o-approve">اعتماد</button></div>
+    <p class="muted" id="o-hint" style="margin:0"></p>
+  </section>
+
+  <!-- اختيار باسورد: من رسالة الدعوة أو نسيت الباسورد -->
+  <section class="scr" id="v-pass" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip">باسورد جديد</span></div>
+    <p class="muted" style="margin:0">اختار الباسورد اللي هتدخل بيه بعد كده. لو معاك باسورد مؤقت من الأدمن، لازم تغيّره دلوقتي.</p>
+    <label>الباسورد<input id="pw1" type="password" autocomplete="new-password" dir="ltr"></label>
+    <label>اكتبه تاني<input id="pw2" type="password" autocomplete="new-password" dir="ltr"></label>
+    <div class="err" id="pw-err" hidden></div>
+    <button class="btn" id="pw-go">حفظ الباسورد</button>
+  </section>
+
+  <!-- الرئيسية: مسح -->
+  <section class="scr" id="v-home" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip">امسح الكارت</span></div>
+    <div class="scanbox" id="h-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/><path d="M8 8h3v3H8zM13 13h3v3h-3zM13 8h3M8 16h3"/></svg>وجّه الكاميرا على الـQR اللي على العربية<small>أو صوّره بكاميرا الموبايل العادية واللينك هيفتح هنا</small></div>
+    <div id="reader" hidden></div>
+    <button class="btn" id="h-scan">افتح الكاميرا</button>
+    <button class="btn2" id="h-stop" hidden>اقفل الكاميرا</button>
+    <div class="row"><input id="h-code" placeholder="أو اكتب الكود" inputmode="numeric" dir="ltr"><button class="btn2" id="h-go" style="width:110px">تمام</button></div>
+    <div class="err" id="h-err" hidden></div>
+    <div class="row" style="justify-content:center"><button class="link" id="h-pass">تغيير الباسورد</button><button class="link" id="h-out">تسجيل خروج</button></div>
+  </section>
+
+  <!-- جاري -->
+  <section class="scr" id="v-wait" hidden><p><span class="spin"></span> <span id="w-msg">بنسجّل الوقت ونحدد الموقع...</span></p></section>
+
+  <!-- نتيجة المسح -->
+  <section class="scr" id="v-scan" hidden>
+    <div class="ptop"><span>البداية</span><span class="chip" id="s-client"></span></div>
+    <div class="ptime">وقت البصمة <b id="s-time"></b> · <span id="s-date"></span></div>
+    <div class="ok" id="s-dup" hidden></div>
+    <div class="route"><span>خط السير</span><strong id="s-line"></strong><em id="s-code"></em></div>
+    <dl id="s-det"></dl>
+    <div class="pills" id="s-pills"></div>
+    <dl id="s-veh"></dl>
+    <div id="s-form" style="display:flex;flex-direction:column;gap:10px">
+      <div class="pax"><span>عدد الركاب</span><input id="p-n" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="—" autocomplete="off" aria-label="عدد الركاب"><small id="p-occ"></small></div>
+      <select id="r-sel" hidden aria-label="سبب التأخير"><option value="">سبب التأخير: اختار ▾</option><option value="زحمة على الطريق">سبب التأخير: زحمة على الطريق ▾</option><option value="عطل في العربية">سبب التأخير: عطل في العربية ▾</option><option value="تأخير السواق">سبب التأخير: تأخير السواق ▾</option><option value="حادثة على الطريق">سبب التأخير: حادثة على الطريق ▾</option><option value="شبورة">سبب التأخير: شبورة ▾</option><option value="سبب تاني">سبب التأخير: سبب تاني ▾</option></select>
+      <textarea id="n-txt" placeholder="ملحوظة: مثلاً العربية وصلت ومعاها 12 راكب، والسواق قال فيه حادثة عند فايد." aria-label="ملحوظة"></textarea>
+      <div class="att" id="att"><span class="thumb" id="att-cam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span><label class="add">+ صورة<input type="file" accept="image/*" multiple id="f-photo"></label><label class="add">+ فيديو<input type="file" accept="video/*" multiple id="f-video"></label></div>
+      <div class="err" id="s-err" hidden></div>
+      <button class="btn" id="s-save">تسجيل البصمة</button>
+    </div>
+    <div class="ok" id="s-done" hidden>اتسجّلت ✓</div>
+    <button class="btn2" id="s-next">امسح عربية تانية</button>
+  </section>
+
+  <!-- خطأ في المسح -->
+  <section class="scr" id="v-fail" hidden>
+    <div class="err" id="f-msg"></div>
+    <button class="btn2" id="f-back">رجوع</button>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+const SUPABASE_URL = 'https://ucurcnxqwcxxkfakboaq.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_m3z0mWq8p3dmbEKh7ykLZw_R0DY9z_x';
+const PHONE_DOMAIN = 'phone.bidaya.app';   // رقم الموبايل بيتحوّل لإيميل داخلي: 010xxxxxxxx@phone.bidaya.app
+
+// لينك الدعوة أو استرجاع الباسورد: لازم يتقرا قبل ما مكتبة Supabase تمسحه من العنوان
+const authType = (location.hash.match(/type=([a-z_]+)/) || location.search.match(/type=([a-z_]+)/) || [])[1];
+const DEMO = !!window.BDY_DEMO;
+// صفحتين منفصلين من نفس الكود: البصمة للأمن على /  والتشغيل لموظفين البداية على /ops/
+const MODE = window.BDY_MODE || (/\/ops(\/|$)/.test(location.pathname) ? 'ops' : 'scan');
+const SCAN_URL = location.origin + location.pathname.replace(/ops\/?(index\.html)?$/, '');   // نسخة العرض: بيانات تجريبية من غير اتصال بقاعدة البيانات
+const sb = DEMO ? demoClient() : supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+function demoClient() {
+  const L = {'6000':['الإسماعيلية / سرابيوم','ميكروباص',14,'احمد محمد السيد عبد العال'],'6003':['السعدية','ميكروباص',14,'محمود عبد السميع'],
+    '6005':['العبور','ميكروباص',14,'أحمد وجدي'],'6006':['الغوالي','ميكروباص',14,'صابر رضا صابر'],'6007':['المنيب','ميني باص',28,'محمود محمد محمد حامد'],
+    '6009':['الهجانة','ميكروباص',14,'اسامة مصطفى عبد الوهاب'],'6010':['الوراق','ميكروباص',14,'اشرف عبدالله فرج'],
+    '6011':['شبين القناطر - الخانكة','ميكروباص',14,'عمرو محمود'],'6012':['عبود','ميني باص',28,'حمادة سند'],'6014':['فنارة','ميكروباص',14,'امين محمد']};
+  const done = {}; let signed = false;
+  const delays = {'6000':18,'6012':9,'6005':0,'6003':0};
+  const pen = m => m <= 5 ? null : m <= 15 ? 'تأخير بسيط' : m <= 30 ? 'تأخير متوسط' : 'تأخير كبير';
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  return {
+    auth: { getSession: async () => ({ data: { session: signed ? {} : null } }),
+            signInWithPassword: async () => { await wait(400); signed = true; return {}; },
+            signOut: async () => { signed = false; } },
+    rpc: async (fn, a) => {
+      await wait(500);
+      if (fn === 'my_role') return { data: 'admin' };
+      if (fn === 'start_scan') {
+        let c = String(a.p_code).trim(); const m = c.match(/[?&]r=([^&#]+)/); if (m) c = m[1];
+        const alias = c === '90012'; if (alias) c = '6005';
+        if (!L[c]) return { error: { message: 'الكود ' + c + ' مش متسجّل على السيستم' } };
+        if (done[c]) return { data: Object.assign({}, done[c], { duplicate: true }) };
+        const d = delays[c] ?? 22, now = new Date(), p = pen(d);
+        const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 7, d, 42);
+        done[c] = { scan_id: c, report_date: now.toISOString().slice(0, 10), report_status: 'open', client: { name: 'VANILLA' },
+          scanned_local: t.toTimeString().slice(0, 8), line: { code: c, name: L[c][0], stops: [] }, shift: { name: 'الأولى', arrival_time: '07:00' },
+          vehicle_label: L[c][1] + ' · ' + L[c][2] + ' كرسي', seats: L[c][2], driver_name: L[c][3], passengers: null, delay_min: d,
+          location_status: c === '6005' ? 'outside' : 'inside', distance_m: c === '6005' ? 1735 : 40, penalty: p ? { label: p } : null,
+          alias_used: alias, confirmed: false };
+        return { data: Object.assign({}, done[c], { duplicate: false }) };
+      }
+      if (fn === 'confirm_scan') { const s = done[a.p_scan_id]; Object.assign(s, { passengers: a.p_passengers, reason: a.p_reason, note: a.p_note, confirmed: true }); return { data: s }; }
+      return { data: null };
+    }
+  };
+}
+const $ = id => document.getElementById(id);
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess'];
+const show = v => views.forEach(x => $(x).hidden = x !== v);
+const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
+const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
+
+const deviceId = (() => { try { let d = localStorage.getItem('bdy_device'); if (!d) { d = crypto.randomUUID(); localStorage.setItem('bdy_device', d); } return d; } catch { return null; } })();
+let pendingCode = new URLSearchParams(location.search).get('r');
+let scan = null, pax = null, qr = null, files = [], myRole = null, myId = null;
+
+function toEmail(id) {
+  id = id.trim();
+  const digits = id.replace(/[\s\-+]/g, '');
+  if (/^\d{8,15}$/.test(digits)) return digits + '@' + PHONE_DOMAIN;
+  return id;
+}
+
+let needPass = authType === 'invite' || authType === 'recovery';
+if (!DEMO) sb.auth.onAuthStateChange(ev => { if (ev === 'PASSWORD_RECOVERY') { needPass = true; show('v-pass'); } });
+async function boot() {
+  const { data: { session } } = await sb.auth.getSession();
+  if (session && needPass) {
+    history.replaceState(null, '', location.pathname);
+    return show('v-pass');
+  }
+  if (!session) {
+    show('v-login');
+    if (pendingCode) { $('l-code').textContent = 'بعد الدخول هنسجّل بصمة الكود ' + pendingCode; $('l-code').hidden = false; }
+    return;
+  }
+  const { data: role } = await sb.rpc('my_role');
+  myRole = role; myId = session.user && session.user.id;
+  $('who').textContent = ({scanner:'مسجّل بصمة',operator:'الحركة',admin:'مدير النظام',customer_service:'خدمة العملاء',client_ops:'مسئول العميل',accounts:'الحسابات'})[role] || 'الحساب لسه مش متفعّل';
+  $('who').hidden = false;
+  if (session.user && session.user.user_metadata && session.user.user_metadata.must_change) return show('v-pass');
+  if (MODE === 'scan') {
+    if (pendingCode) { const c = pendingCode; pendingCode = null; history.replaceState(null, '', location.pathname); return doScan(c); }
+    return show('v-home');
+  }
+  // صفحة التشغيل
+  $('top-acts').hidden = false;
+  if (!['operator', 'admin'].includes(role)) {
+    $('na-msg').textContent = role === 'scanner' ? 'الصفحة دي لموظفين البداية. حسابك لتسجيل البصمة، افتح صفحة البصمة.'
+      : role ? 'صفحة دورك (' + $('who').textContent + ') لسه بتتعمل، وهتظهر هنا.' : 'حسابك لسه مش متفعّل. كلّم مدير النظام.';
+    $('na-link').hidden = role !== 'scanner'; $('na-link').href = SCAN_URL;
+    return show('v-noaccess');
+  }
+  $('tabs').hidden = false;
+  document.querySelector('#tabs [data-tab="users"]').hidden = !allowed('users');
+  go(location.hash.slice(1) || 'ops');
+}
+
+$('l-go').onclick = async () => {
+  err('l-err');
+  $('l-go').disabled = true;
+  const { error } = await sb.auth.signInWithPassword({ email: toEmail($('l-id').value), password: $('l-pw').value });
+  $('l-go').disabled = false;
+  if (error) return err('l-err', error.message.includes('Invalid') ? 'الإيميل أو الباسورد غلط' : cleanMsg(error));
+  boot();
+};
+$('pw-go').onclick = async () => {
+  err('pw-err');
+  const a = $('pw1').value, b = $('pw2').value;
+  if (a.length < 8) return err('pw-err', 'الباسورد لازم يبقى 8 حروف أو أرقام على الأقل');
+  if (a !== b) return err('pw-err', 'الباسوردين مش زي بعض');
+  $('pw-go').disabled = true;
+  const { error } = await sb.auth.updateUser({ password: a, data: { must_change: false } });
+  $('pw-go').disabled = false;
+  if (error) return err('pw-err', cleanMsg(error));
+  needPass = false; $('pw1').value = ''; $('pw2').value = '';
+  boot();
+};
+// نسيت الباسورد: الإيميل بتوصله رسالة يختار منها باسورد جديد، ورقم الموبايل الأدمن بيعمله باسورد جديد
+$('l-forgot').onclick = async () => {
+  err('l-err'); $('l-sent').hidden = true;
+  const id = $('l-id').value.trim();
+  if (!id) { $('l-id').focus(); return err('l-err', 'اكتب إيميلك الأول، وبعدها دوس "نسيت الباسورد؟"'); }
+  if (!id.includes('@')) return err('l-err', 'لو بتدخل برقم الموبايل، كلّم مدير النظام يعملك باسورد جديد من صفحة المستخدمين');
+  $('l-forgot').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(id, { redirectTo: location.origin + location.pathname });
+  $('l-forgot').disabled = false;
+  if (error) return err('l-err', /rate|seconds/i.test(error.message) ? 'استنى شوية وجرّب تاني' : cleanMsg(error));
+  $('l-sent').textContent = 'لو الإيميل ده متسجّل، هتوصلك رسالة دلوقتي تختار منها باسورد جديد. بص كمان في Spam.';
+  $('l-sent').hidden = false;
+};
+$('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('l-go').click(); });
+$('h-pass').onclick = () => { err('pw-err'); show('v-pass'); };
+async function logout() { await sb.auth.signOut(); location.replace(location.pathname); }
+$('top-out').onclick = logout;
+$('top-pass').onclick = () => { err('pw-err'); show('v-pass'); };
+$('h-out').onclick = async () => { await sb.auth.signOut(); $('who').hidden = true; $('tabs').hidden = true; $('v-users2').hidden = true; myRole = null; history.replaceState(null, '', location.pathname); show('v-login'); };
+
+// الكاميرا جوه الصفحة
+$('h-scan').onclick = async () => {
+  err('h-err'); $('h-box').hidden = true; $('reader').hidden = false; $('h-scan').hidden = true; $('h-stop').hidden = false;
+  qr = new Html5Qrcode('reader');
+  try {
+    await qr.start({ facingMode: 'environment' }, { fps: 10, qrbox: 240 }, async text => { await stopCam(); doScan(text); });
+  } catch (e) { await stopCam(); err('h-err', 'الكاميرا مش متاحة. اسمح للمتصفح يستخدم الكاميرا، أو اكتب الكود'); }
+};
+async function stopCam() { try { if (qr) { await qr.stop(); qr.clear(); } } catch {} qr = null; $('reader').hidden = true; $('h-box').hidden = false; $('h-scan').hidden = false; $('h-stop').hidden = true; }
+$('h-stop').onclick = stopCam;
+$('h-go').onclick = () => { const c = $('h-code').value.trim(); if (!c) return err('h-err', 'اكتب الكود الأول'); doScan(c); };
+
+function getPos() {
+  return new Promise(res => {
+    if (!navigator.geolocation) return res(null);
+    navigator.geolocation.getCurrentPosition(p => res(p.coords), () => res(null), { enableHighAccuracy: true, timeout: 8000, maximumAge: 15000 });
+  });
+}
+
+async function doScan(code) {
+  show('v-wait'); $('w-msg').textContent = 'بنحدد الموقع...';
+  const pos = await getPos();
+  $('w-msg').textContent = 'بنسجّل البصمة...';
+  const { data, error } = await sb.rpc('start_scan', {
+    p_code: code, p_lat: pos ? pos.latitude : null, p_lng: pos ? pos.longitude : null,
+    p_accuracy_m: pos ? pos.accuracy : null, p_device_id: deviceId
+  });
+  if (error) { $('f-msg').textContent = cleanMsg(error); return show('v-fail'); }
+  render(data);
+}
+
+function render(d) {
+  scan = d;
+  $('s-time').textContent = d.scanned_local;
+  $('s-date').textContent = new Date(d.report_date + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  $('s-line').textContent = d.line.name;
+  $('s-client').textContent = d.client.name;
+  $('s-code').textContent = 'كود ' + d.line.code + (d.alias_used ? ' · من كارت قديم' : '');
+  const det = [['الوردية', d.shift.name], ['ميعاد الوصول', d.shift.arrival_time]];
+  if (d.line.departure_point) det.push(['نقطة التحرك', d.line.departure_point + (d.line.departure_time ? ' · ' + d.line.departure_time : '')]);
+  if (d.line.stops && d.line.stops.length) det.push(['المحطات', d.line.stops.join(' ← ')]);
+  if (d.line.length_km) det.push(['طول الخط', d.line.length_km + ' كم']);
+  $('s-det').innerHTML = det.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  const pills = [];
+  pills.push(d.delay_min > 0 ? `<span class="${d.penalty ? 'p-warn' : 'p-mut'}">متأخر ${d.delay_min} دقيقة${d.penalty ? ' · ' + esc(d.penalty.label) : ''}</span>` : '<span class="p-good">في الميعاد</span>');
+  const loc = { inside: ['p-good', 'عند البوابة · ' + d.distance_m + ' م'], outside: ['p-crit', 'برة البوابة · ' + d.distance_m + ' م'],
+                no_location: ['p-warn', 'الموقع مش متاح'], site_not_set: ['p-mut', 'موقع البوابة لسه مش متحدد'] }[d.location_status];
+  if (loc) pills.push(`<span class="${loc[0]}">${loc[1]}</span>`);
+  $('s-pills').innerHTML = pills.join('');
+  $('s-veh').innerHTML = [['العربية', d.vehicle_label || '—'], ['السواق', d.driver_name || '—']].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
+  pax = d.passengers ?? null; $('p-n').value = pax ?? ''; drawPax();
+  $('r-sel').hidden = !d.penalty; $('r-sel').value = d.reason || '';
+  files = []; drawAtt();
+  $('n-txt').value = d.note || '';
+  err('s-err');
+  const locked = !['open', 'closed', 'in_review'].includes(d.report_status);
+  $('s-dup').hidden = !d.duplicate;
+  $('s-dup').textContent = 'العربية دي اتبصمت قبل كده الساعة ' + (d.arrived_local || d.scanned_local) + (locked ? '، والتقرير اتعتمد' : '. تقدر تعدّل عدد الركاب أو السبب');
+  $('s-form').hidden = locked; $('s-done').hidden = true;
+  $('s-save').textContent = d.confirmed ? 'حفظ التعديل' : 'تسجيل البصمة';
+  show('v-scan');
+}
+function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
+const toDigits = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g, '');
+function drawPax() {
+  const seats = scan && scan.seats;
+  $('p-occ').textContent = pax === null ? (seats ? 'من ' + seats + ' كرسي' : '')
+    : seats ? (pax > seats ? 'أكتر من الكراسي (' + seats + ')' : 'إشغال ' + Math.round(100 * pax / seats) + '% من ' + seats + ' كرسي') : '';
+  $('p-occ').style.color = seats && pax > seats ? 'var(--crit)' : '';
+}
+$('p-n').addEventListener('input', () => {
+  const v = toDigits($('p-n').value);
+  $('p-n').value = v;
+  pax = v === '' ? null : parseInt(v, 10);
+  err('s-err');
+  if (scan && scan.seats && pax > scan.seats) {   // أكبر من الكراسي: يرجع صفر مع رسالة
+    pax = 0; $('p-n').value = '0';
+    err('s-err', 'برجاء ادخال العدد صحيح');
+  }
+  drawPax();
+});
+
+$('s-save').onclick = async () => {
+  err('s-err');
+  if (pax === null) { $('p-n').focus(); return err('s-err', 'اكتب عدد الركاب'); }
+  if (scan.seats && pax > scan.seats) { pax = 0; $('p-n').value = '0'; drawPax(); $('p-n').focus(); return err('s-err', 'برجاء ادخال العدد صحيح'); }
+  if (scan.penalty && !$('r-sel').value) return err('s-err', 'العربية متأخرة، اختار سبب التأخير');
+  $('s-save').disabled = true;
+  const { data, error } = await sb.rpc('confirm_scan', { p_scan_id: scan.scan_id, p_passengers: pax, p_reason: $('r-sel').value || null, p_note: $('n-txt').value || null });
+  $('s-save').disabled = false;
+  if (error) { return err('s-err', cleanMsg(error)); }
+  scan = Object.assign(scan, data);
+  if (files.length) {
+    $('s-save').disabled = true;
+    const bad = await uploadFiles(scan.scan_id);
+    $('s-save').disabled = false;
+    if (bad) return err('s-err', 'البصمة اتسجّلت، بس ' + bad + ' من المرفقات ماترفعتش. جرّب تضيفها تاني');
+    files = []; drawAtt();
+  }
+  $('s-form').hidden = true; $('s-done').hidden = false;
+};
+// الصور والفيديو: بتترفع على Storage بعد تسجيل البصمة، والصورة بتتصغّر قبل الرفع
+async function shrink(f) {
+  if (!f.type.startsWith('image') || f.size < 400 * 1024) return f;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.8));
+    return b ? new File([b], 'photo.jpg', { type: 'image/jpeg' }) : f;
+  } catch { return f; }
+}
+async function uploadFiles(scanId) {
+  if (DEMO) return 0;
+  let bad = 0;
+  for (const [i, f0] of files.entries()) {
+    const f = await shrink(f0), kind = f.type.startsWith('video') ? 'video' : 'photo';
+    const ext = (f.name.split('.').pop() || (kind === 'video' ? 'mp4' : 'jpg')).toLowerCase().slice(0, 5);
+    const path = scanId + '/' + Date.now() + '-' + i + '.' + ext;
+    const up = await sb.storage.from('attachments').upload(path, f, { contentType: f.type, upsert: false });
+    if (up.error) { bad++; continue; }
+    const { error } = await sb.rpc('add_attachment', { p_scan_id: scanId, p_kind: kind, p_storage_path: path });
+    if (error) bad++;
+  }
+  return bad;
+}
+function drawAtt() {
+  document.querySelectorAll('#att .thumb.f').forEach(e => e.remove());
+  $('att-cam').hidden = files.length > 0;
+  files.forEach(f => {
+    const t = document.createElement('span');
+    t.className = 'thumb f' + (f.type.startsWith('video') ? ' vd' : '');
+    if (f.type.startsWith('image')) { const i = document.createElement('img'); i.src = URL.createObjectURL(f); i.alt = ''; t.append(i); }
+    else t.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l8 5-8 5z" fill="currentColor"/></svg>';
+    $('att').insertBefore(t, $('att').querySelector('.add'));
+  });
+}
+// من جاليري الموبيل، وينفع يختار أكتر من ملف مرة واحدة
+['f-photo', 'f-video'].forEach(id => $(id).addEventListener('change', e => {
+  const picked = [...e.target.files]; e.target.value = '';
+  let big = 0;
+  picked.forEach(f => { if (f.size > 60 * 1024 * 1024) big++; else files.push(f); });
+  err('s-err', big ? (big === 1 ? 'فيه ملف' : 'فيه ' + big + ' ملفات') + ' أكبر من 60 ميجا ومااتضافش' : '');
+  drawAtt();
+}));
+$('s-next').onclick = () => { scan = null; show('v-home'); };
+$('f-back').onclick = () => show('v-home');
+
+// ================= شاشة الحركة =================
+const STATUS = { open: 'مفتوحة', closed: 'مقفولة · مستنية الاعتماد', in_review: 'قيد المراجعة', approved: 'معتمدة', disputed: 'فيها اعتراض', matched: 'متطابقة' };
+const PSTATUS = { calculated: 'محسوب', approved: 'معتمد', cancelled: 'ملغي', disputed: 'تحت الاعتراض', executed: 'منفّذ' };
+const LOC = { inside: 'عند البوابة', outside: 'برة البوابة', no_location: 'من غير موقع', site_not_set: '' };
+let board = null;
+
+const realApi = {
+  clients: async () => (await sb.from('clients').select('id,name').eq('active', true).order('name')).data || [],
+  shifts: async c => (await sb.from('shifts').select('id,name,sort,arrival_time').eq('client_id', c).order('sort')).data || [],
+  board: async (c, sh, d) => {
+    const rep = (await sb.from('daily_reports').select('id,status,approved_at').eq('client_id', c).eq('shift_id', sh).eq('report_date', d).maybeSingle()).data;
+    const exp = ((await sb.from('line_shifts').select('lines(id,code,name,active,client_id)').eq('shift_id', sh)).data || [])
+      .map(x => x.lines).filter(l => l && l.active && l.client_id === c);
+    const trips = rep ? ((await sb.from('v_trips').select('*').eq('report_id', rep.id)).data || []) : [];
+    const ids = trips.map(t => t.scan_id);
+    const att = ids.length ? ((await sb.from('attachments').select('id,scan_id,kind,storage_path').in('scan_id', ids)).data || []) : [];
+    return { report: rep, expected: exp, trips, att };
+  },
+  url: async path => (await sb.storage.from('attachments').createSignedUrl(path, 600)).data?.signedUrl,
+  close: id => sb.rpc('close_report', { p_report_id: id }),
+  approve: id => sb.rpc('approve_report', { p_report_id: id }),
+  adjust: (id, why, cancel, rate) => sb.rpc('adjust_penalty', { p_penalty_id: id, p_justification: why, p_cancel: cancel, p_rate: rate })
+};
+const api = DEMO ? demoApi() : realApi;
+
+function cairoToday() { return new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10); }
+
+async function openOps() {
+  document.querySelector('.wrap').classList.add('wide');
+  show('v-ops');
+  if (!$('o-client').options.length) {
+    const cs = await api.clients();
+    $('o-client').innerHTML = cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    $('o-date').value = cairoToday();
+    await loadShifts();
+  }
+  loadBoard();
+}
+async function loadShifts() {
+  const ss = await api.shifts($('o-client').value);
+  $('o-shift').innerHTML = ss.map(x => `<option value="${x.id}">${esc(x.name)} · ${String(x.arrival_time).slice(0, 5)}</option>`).join('');
+}
+function closeOps() {
+  document.querySelector('.wrap').classList.remove('wide');
+  show('v-home');
+}
+// التنقل: كل تاب ليه لينك مباشر (#scan, #ops, #users)
+const TABS = { ops: openOps, users: openUsers };
+function allowed(tab) { return (tab === 'ops' && ['operator', 'admin'].includes(myRole)) || (tab === 'users' && myRole === 'admin' && !DEMO); }
+function go(tab) {
+  if (!allowed(tab)) tab = 'ops';
+  document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
+  $('v-users2').hidden = tab !== 'users';
+  if (location.hash !== '#' + tab) history.replaceState(null, '', '#' + tab);
+  TABS[tab]();
+}
+document.querySelectorAll('#tabs [data-tab]').forEach(b => b.onclick = () => go(b.dataset.tab));
+window.addEventListener('hashchange', () => { const t = location.hash.slice(1); if (MODE === 'ops' && myRole && TABS[t]) go(t); });
+$('o-client').onchange = async () => { await loadShifts(); loadBoard(); };
+$('o-shift').onchange = loadBoard;
+$('o-date').onchange = loadBoard;
+
+async function loadBoard() {
+  err('o-err');
+  $('o-list').innerHTML = '<p class="muted"><span class="spin"></span> بنحمّل الوردية...</p>';
+  const c = $('o-client').value, sh = $('o-shift').value, d = $('o-date').value;
+  if (!c || !sh || !d) { $('o-list').innerHTML = '<p class="muted">مفيش ورديات متسجّلة للعميل ده.</p>'; return; }
+  board = await api.board(c, sh, d);
+  drawBoard();
+}
+
+function drawBoard() {
+  const { report, expected, trips, att } = board;
+  const st = report ? report.status : null;
+  const locked = st && !['open', 'closed', 'in_review'].includes(st);
+  $('o-status').textContent = st ? STATUS[st] : 'لسه مفيش بصمات';
+  const byLine = {}; trips.forEach(t => byLine[t.line_code] = t);
+  const rows = expected.map(l => ({ l, t: byLine[l.code] }))
+    .concat(trips.filter(t => !expected.some(l => l.code === t.line_code)).map(t => ({ l: { code: t.line_code, name: t.line_name }, t })))
+    .sort((a, b) => rank(a.t) - rank(b.t) || a.l.code.localeCompare(b.l.code));
+  let ok = 0, late = 0, abs = 0, wait = 0;
+  rows.forEach(({ t }) => { if (!t) wait++; else if (t.method === 'absent') abs++; else if (t.penalty_id) late++; else ok++; });
+  $('k-ok').textContent = ok; $('k-late').textContent = late; $('k-abs').textContent = abs; $('k-wait').textContent = wait;
+
+  const desk = isDesk.matches;
+  $('o-list').hidden = desk; $('o-table').hidden = !desk || !rows.length;
+  $('o-list').innerHTML = !rows.length ? '<p class="muted">مفيش خطوط على الوردية دي.</p>'
+    : desk ? '' : rows.map(({ l, t }) => tripCard(l, t, att.filter(a => t && a.scan_id === t.scan_id), locked)).join('');
+  if (!rows.length && desk) $('o-list').hidden = false;
+  $('o-table').innerHTML = desk && rows.length ? tripTable(rows, att, locked) : '';
+
+  $('o-close').hidden = !report || st !== 'open';
+  $('o-approve').hidden = !report || !['closed', 'in_review'].includes(st);
+  $('o-hint').textContent = !report ? 'أول بصمة على الوردية دي هتفتح تقريرها.'
+    : st === 'open' ? 'لما تقفل الوردية، أي خط ماوصلش بيتسجّل غياب بخصمه. ولو عربية وصلت بعد كده وقبل الاعتماد، الغياب بيتحوّل لوصول.'
+    : st === 'closed' || st === 'in_review' ? 'راجع الخصومات، وعدّل أو الغي أي خصم بمبرر، وبعدها اعتمد. بعد الاعتماد التقرير بيظهر للعميل.'
+    : 'التقرير ده اتعتمد' + (report.approved_at ? ' ' + new Date(report.approved_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '') + '، وأي تعديل بعد كده بيبقى عن طريق اعتراض.';
+}
+// الكمبيوتر: جدول، كل خط في صف
+const isDesk = matchMedia('(min-width: 900px)');
+isDesk.addEventListener('change', () => { if (board && !$('v-ops').hidden) drawBoard(); });
+function tripTable(rows, att, locked) {
+  const head = ['الخط', 'السواق والعربية', 'الحالة', 'الوصول', 'الركاب', 'الموقع', 'الخصم', 'السبب والملحوظة', 'مرفقات', ''];
+  const body = rows.map(({ l, t }) => {
+    const a = att.filter(x => t && x.scan_id === t.scan_id);
+    let pill = '<span class="p-mut">لسه ماوصلتش</span>', cls = '';
+    if (t && t.method === 'absent') { pill = '<span class="p-crit">غياب</span>'; cls = 'abs'; }
+    else if (t) { pill = t.penalty_id ? `<span class="p-warn">متأخر ${t.delay_min} د</span>` : '<span class="p-good">في الميعاد</span>'; if (t.penalty_id) cls = 'late'; }
+    if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
+    const live = t && t.method !== 'absent';
+    const pen = t && t.penalty_id ? `${esc(t.penalty_label)} <b>${t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج'}</b>${t.penalty_amount != null ? '<small>' + t.penalty_amount + ' ج</small>' : ''}<small>${PSTATUS[t.penalty_status] || ''}${t.penalty_justification ? ' · ' + esc(t.penalty_justification) : ''}</small>` : '—';
+    const canEdit = t && t.penalty_id && !locked && t.penalty_status !== 'cancelled';
+    const row = `<tr class="${cls}">
+      <td><b>${esc(l.code)}</b><small>${esc(l.name)}</small></td>
+      <td>${t ? esc(t.driver_name || '—') + '<small>' + esc(t.vehicle_label || '') + '</small>' : '—'}</td>
+      <td><span class="pills">${pill}</span></td>
+      <td class="n">${live ? esc(t.arrived_local || '—') + (t.confirmed ? '' : '<small style="color:var(--warn)">ماتأكدتش</small>') : '—'}</td>
+      <td class="n">${live && t.passengers != null ? t.passengers + (t.seats ? '/' + t.seats : '') : '—'}</td>
+      <td class="n">${live && LOC[t.location_status] ? LOC[t.location_status] + (t.distance_m != null ? '<small>' + t.distance_m + ' م</small>' : '') : '—'}</td>
+      <td>${pen}</td>
+      <td>${t ? esc([t.reason, t.note].filter(Boolean).join(' · ')) || '—' : '—'}</td>
+      <td>${a.map(x => `<a href="#" data-file="${esc(x.storage_path)}">${x.kind === 'video' ? 'فيديو' : 'صورة'}</a>`).join('') || '—'}</td>
+      <td>${canEdit ? `<button class="btn3 mini" data-edit="${t.penalty_id}">تعديل الخصم</button>` : ''}</td></tr>`;
+    const edit = canEdit ? `<tr class="erow" id="e-${t.penalty_id}" hidden><td colspan="10"><div class="edit">
+      <input type="text" inputmode="numeric" id="er-${t.penalty_id}" placeholder="النسبة %" value="${t.penalty_kind === 'percent' ? t.penalty_rate : ''}" style="width:110px">
+      <input id="ej-${t.penalty_id}" placeholder="المبرر (إجباري)" style="flex:1;min-width:240px">
+      <button class="btn mini" data-save="${t.penalty_id}">حفظ النسبة</button><button class="btn3 mini" data-cancel="${t.penalty_id}">إلغاء الخصم</button></div></td></tr>` : '';
+    return row + edit;
+  }).join('');
+  return `<table><thead><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table>`;
+}
+function rank(t) { return !t ? 2 : t.method === 'absent' ? 1 : t.penalty_id ? 0 : 3; }
+
+function tripCard(l, t, att, locked) {
+  let pill = '<span class="p-mut">لسه ماوصلتش</span>', meta = '', why = '', edit = '', files = '';
+  if (t && t.method === 'absent') pill = '<span class="p-crit">غياب</span>';
+  else if (t) pill = t.penalty_id ? `<span class="p-warn">متأخر ${t.delay_min} د</span>` : '<span class="p-good">في الميعاد</span>';
+  if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
+  if (t && t.method !== 'absent') {
+    const loc = LOC[t.location_status] ? ' · ' + LOC[t.location_status] + (t.distance_m != null ? ' ' + t.distance_m + ' م' : '') : '';
+    meta = `<div class="m">وصل <b>${esc(t.arrived_local || '—')}</b> · ركاب <b>${t.passengers ?? '—'}</b>${t.seats ? '/' + t.seats : ''}${loc}${t.confirmed ? '' : ' · <b style="color:var(--warn)">لسه ماتأكدتش</b>'}</div>`;
+  }
+  if (t) meta += `<div class="m">${esc(t.driver_name || '')}${t.vehicle_label ? ' · ' + esc(t.vehicle_label) : ''}</div>`;
+  if (t && t.penalty_id) {
+    const rate = t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج';
+    meta += `<div class="m">الخصم: <b>${esc(t.penalty_label)} ${rate}</b>${t.penalty_amount != null ? ' (' + t.penalty_amount + ' ج)' : ''} · ${PSTATUS[t.penalty_status] || ''}${t.penalty_justification ? ' · المبرر: ' + esc(t.penalty_justification) : ''}</div>`;
+    if (!locked && t.penalty_status !== 'cancelled') edit = `<button class="btn3 mini" data-edit="${t.penalty_id}">تعديل الخصم</button>
+      <div class="edit" id="e-${t.penalty_id}" hidden>
+        <div class="row"><input type="text" inputmode="numeric" id="er-${t.penalty_id}" placeholder="النسبة %" value="${t.penalty_kind === 'percent' ? t.penalty_rate : ''}" style="max-width:110px"><input id="ej-${t.penalty_id}" placeholder="المبرر (إجباري)"></div>
+        <div class="row"><button class="btn mini" data-save="${t.penalty_id}">حفظ النسبة</button><button class="btn3 mini" data-cancel="${t.penalty_id}">إلغاء الخصم</button></div>
+      </div>`;
+  }
+  if (t && (t.reason || t.note)) why = `<div class="why">${t.reason ? 'السبب: ' + esc(t.reason) : ''}${t.reason && t.note ? ' · ' : ''}${t.note ? esc(t.note) : ''}</div>`;
+  if (att.length) files = '<div>' + att.map(a => `<a href="#" data-file="${esc(a.storage_path)}">${a.kind === 'video' ? 'فيديو' : 'صورة'}</a>`).join('') + '</div>';
+  return `<div class="trip"><div class="h"><strong>${esc(l.code)} · ${esc(l.name)}</strong><span class="pills">${pill}</span></div>${meta}${why}${files}${edit}</div>`;
+}
+
+$('o-table').addEventListener('click', e => onBoardClick(e));
+$('o-list').addEventListener('click', e => onBoardClick(e));
+async function onBoardClick(e) {
+  const b = e.target.closest('[data-edit],[data-save],[data-cancel],[data-file]');
+  if (!b) return;
+  e.preventDefault();
+  if (b.dataset.edit) { const f = $('e-' + b.dataset.edit); f.hidden = !f.hidden; return; }
+  if (b.dataset.file) { const u = await api.url(b.dataset.file); if (u) window.open(u, '_blank'); else err('o-err', 'الملف مش متاح'); return; }
+  const id = b.dataset.save || b.dataset.cancel, cancel = !!b.dataset.cancel;
+  const why = $('ej-' + id).value.trim(), rate = toDigits($('er-' + id).value);
+  if (why.length < 5) return err('o-err', 'اكتب مبرر التعديل الأول');
+  if (!cancel && rate === '') return err('o-err', 'اكتب النسبة الجديدة');
+  b.disabled = true;
+  const { error } = await api.adjust(id, why, cancel, cancel ? null : Number(rate));
+  b.disabled = false;
+  if (error) return err('o-err', cleanMsg(error));
+  loadBoard();
+}
+$('o-close').onclick = async () => {
+  $('o-close').disabled = true;
+  const { data, error } = await api.close(board.report.id);
+  $('o-close').disabled = false;
+  if (error) return err('o-err', cleanMsg(error));
+  loadBoard();
+};
+$('o-approve').onclick = async () => {
+  $('o-approve').disabled = true;
+  const { data, error } = await api.approve(board.report.id);
+  $('o-approve').disabled = false;
+  if (error) return err('o-err', cleanMsg(error));
+  if (data && data.unconfirmed_scans) err('o-err', 'اتعتمدت. ملحوظة: فيه ' + data.unconfirmed_scans + ' بصمة الأمن ماكتبش فيها عدد الركاب');
+  loadBoard();
+};
+
+function demoApi() {
+  const lines = [['6000','الإسماعيلية / سرابيوم','ميكروباص',14,'احمد محمد السيد عبد العال'],['6003','السعدية','ميكروباص',14,'محمود عبد السميع'],['6005','العبور','ميكروباص',14,'أحمد وجدي'],['6006','الغوالي','ميكروباص',14,'صابر رضا صابر'],['6007','المنيب','ميني باص',28,'محمود محمد محمد حامد'],['6009','الهجانة','ميكروباص',14,'اسامة مصطفى عبد الوهاب'],['6010','الوراق','ميكروباص',14,'اشرف عبدالله فرج'],['6011','شبين القناطر - الخانكة','ميكروباص',14,'عمرو محمود'],['6012','عبود','ميني باص',28,'حمادة سند'],['6014','فنارة','ميكروباص',14,'امين محمد']];
+  const sample = { '6000': [18, '07:18:42', 12, 'inside', 40, 'زحمة على الطريق', 'السواق قال فيه حادثة عند فايد'], '6003': [0, '06:52:10', 11, 'inside', 25], '6005': [0, '06:48:30', 13, 'outside', 1735],
+    '6006': [0, '06:55:02', 9, 'inside', 60], '6009': [0, '06:58:41', 14, 'inside', 35], '6010': [3, '07:03:12', 10, 'inside', 50], '6012': [9, '07:09:05', 22, 'inside', 30, 'عطل في العربية'] };
+  const st = { report: { id: 'r1', status: 'open' }, pen: {} };
+  const mk = () => lines.filter(l => sample[l[0]] || st.report.status !== 'open').map(l => {
+    const x = sample[l[0]], absent = !x, d = x ? x[0] : null;
+    const p = absent ? ['غياب', 100] : d > 15 ? ['تأخير متوسط', 25] : d > 5 ? ['تأخير بسيط', 10] : null;
+    const pid = p ? 'p' + l[0] : null, ov = st.pen[pid] || {};
+    return { scan_id: 's' + l[0], line_code: l[0], line_name: l[1], method: absent ? 'absent' : 'qr', arrived_local: x ? x[1] : null, delay_min: d, passengers: x ? x[2] : null, seats: l[3],
+      location_status: x ? x[3] : null, distance_m: x ? x[4] : null, reason: x ? x[5] || null : null, note: x ? x[6] || null : null, confirmed: !!x, driver_name: l[4], vehicle_label: l[2] + ' · ' + l[3] + ' كرسي',
+      penalty_id: pid, penalty_label: p && p[0], penalty_kind: 'percent', penalty_rate: ov.rate ?? (p && p[1]), penalty_amount: null,
+      penalty_status: ov.status || (p ? (st.report.status === 'approved' ? 'approved' : 'calculated') : null), penalty_justification: ov.why || null };
+  });
+  const ok = data => Promise.resolve({ data, error: null });
+  return {
+    clients: async () => [{ id: 'c1', name: 'VANILLA' }],
+    shifts: async () => [{ id: 'sh1', name: 'الأولى', arrival_time: '07:00' }, { id: 'sh2', name: 'التانية', arrival_time: '15:00' }, { id: 'sh3', name: 'التالتة', arrival_time: '23:00' }],
+    board: async (c, sh) => sh !== 'sh1' ? { report: null, expected: lines.map(l => ({ code: l[0], name: l[1] })), trips: [], att: [] }
+      : { report: st.report, expected: lines.map(l => ({ code: l[0], name: l[1] })), trips: mk(), att: [{ scan_id: 's6000', kind: 'photo', storage_path: 'x' }, { scan_id: 's6012', kind: 'video', storage_path: 'y' }] },
+    url: async () => null,
+    close: () => { st.report.status = 'closed'; return ok({ absent: 3 }); },
+    approve: () => { st.report.status = 'approved'; Object.values(st.pen).forEach(v => { if (v.status === 'calculated') v.status = 'approved'; }); return ok({ unconfirmed_scans: 0 }); },
+    adjust: (id, why, cancel, rate) => { st.pen[id] = { why, status: cancel ? 'cancelled' : 'calculated', rate: cancel ? undefined : rate }; return ok({}); }
+  };
+}
+
+// ================= المستخدمين (للأدمن) =================
+const ROLE_AR = { admin: 'مدير النظام', operator: 'موظف الحركة', customer_service: 'خدمة العملاء', accounts: 'الحسابات', scanner: 'مسجّل بصمة', client_ops: 'مسئول العميل' };
+let allClients = [];
+async function openUsers() {
+  document.querySelector('.wrap').classList.add('wide');
+  show('v-users'); $('v-users2').hidden = false;
+  allClients = await api.clients();
+  $('u-clients').innerHTML = allClients.map(c => `<label><input type="checkbox" value="${c.id}">${esc(c.name)}</label>`).join('') || '<span class="muted">مفيش عملاء</span>';
+  roleHint();
+  loadUsers();
+}
+function roleHint() {
+  const r = $('u-role').value;
+  $('u-clabel').textContent = r === 'admin' || r === 'accounts' ? 'العملاء (مش لازم، الدور ده بيشوف كل العملاء)' : 'العملاء اللي يشوفهم (لازم واحد على الأقل)';
+}
+$('u-role').onchange = roleHint;
+async function loadUsers() {
+  $('u-list').innerHTML = '<p class="muted"><span class="spin"></span></p>';
+  const { data, error } = await sb.rpc('admin_list_users');
+  if (error) { $('u-list').innerHTML = ''; return err('u-err', cleanMsg(error)); }
+  $('u-count').textContent = data.length + ' مستخدم';
+  $('u-list').innerHTML = data.map(userCard).join('');
+}
+function userCard(u) {
+  const st = !u.active ? '<span class="p-crit">موقوف</span>' : u.invited ? '<span class="p-warn">الدعوة لسه ماتقبلتش</span>'
+    : u.must_change ? '<span class="p-warn">لسه ماغيّرش الباسورد المؤقت</span>' : '<span class="p-good">مفعّل</span>';
+  const last = u.last_sign_in_at ? 'آخر دخول ' + new Date(u.last_sign_in_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'مادخلش لسه';
+  const me = u.id === myId;
+  return `<div class="trip" data-u="${u.id}">
+    <div class="h"><strong>${esc(u.full_name || '—')}${me ? ' (إنت)' : ''}</strong><span class="pills">${st}</span></div>
+    <div class="m" dir="ltr" style="text-align:right">${esc(u.login || '')}</div>
+    <div class="m"><b>${ROLE_AR[u.role] || u.role}</b>${u.client_names.length ? ' · ' + u.client_names.map(esc).join('، ') : (['admin', 'accounts'].includes(u.role) ? ' · كل العملاء' : ' · <b style="color:var(--warn)">مش مربوط بعميل</b>')}</div>
+    <div class="m">${last}</div>
+    ${me ? '' : `<div class="row"><button class="btn2 mini" data-uedit="${u.id}">تعديل</button><button class="btn3 mini" data-ureset="${u.id}">باسورد جديد</button></div>
+    <div class="edit" id="ue-${u.id}" hidden>
+      <label>الدور<select id="ur-${u.id}">${Object.entries(ROLE_AR).map(([k, v]) => `<option value="${k}" ${k === u.role ? 'selected' : ''}>${v}</option>`).join('')}</select></label>
+      <div class="chips" id="uc-${u.id}">${allClients.map(c => `<label><input type="checkbox" value="${c.id}" ${u.client_ids.includes(c.id) ? 'checked' : ''}>${esc(c.name)}</label>`).join('')}</div>
+      <div class="chips"><label><input type="checkbox" id="ua-${u.id}" ${u.active ? 'checked' : ''}>الحساب مفعّل</label></div>
+      <button class="btn mini" data-usave="${u.id}" data-name="${esc(u.full_name || '')}">حفظ</button>
+    </div><div class="secret" id="us-${u.id}" hidden></div>`}
+  </div>`;
+}
+const fnCall = async body => {
+  const { data, error } = await sb.functions.invoke('admin-users', { body });
+  if (error) { let m = error.message; try { m = (await error.context.json()).error || m; } catch {} return { error: { message: m } }; }
+  return { data };
+};
+$('u-add').onclick = async () => {
+  err('u-err'); $('u-secret').hidden = true;
+  const ids = [...document.querySelectorAll('#u-clients input:checked')].map(i => i.value);
+  $('u-add').disabled = true; $('u-add').textContent = 'بنضيف...';
+  const { data, error } = await fnCall({ action: 'create', full_name: $('u-name').value, login: $('u-login').value, role: $('u-role').value, client_ids: ids });
+  $('u-add').disabled = false; $('u-add').textContent = 'إضافة';
+  if (error) return err('u-err', cleanMsg(error));
+  $('u-secret').innerHTML = data.temp_password
+    ? `اتضاف ✓ ادّي البيانات دي لـ${esc($('u-name').value)}، وهيغيّر الباسورد أول ما يدخل:<div>اللينك: <span dir="ltr">${esc(location.origin + location.pathname)}</span></div><div>رقم الموبايل: <span dir="ltr">${esc(data.login)}</span></div><b>${esc(data.temp_password)}</b><span class="muted">الباسورد ده مش هيظهر تاني. لو ضاع، اعمل "باسورد جديد".</span>`
+    : `اتضاف ✓ اتبعتت دعوة على ${esc(data.login)}، يختار منها الباسورد.`;
+  $('u-secret').hidden = false;
+  $('u-name').value = ''; $('u-login').value = ''; document.querySelectorAll('#u-clients input').forEach(i => i.checked = false);
+  loadUsers();
+};
+$('u-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-uedit],[data-usave],[data-ureset]');
+  if (!b) return;
+  err('u-err');
+  if (b.dataset.uedit) { const f = $('ue-' + b.dataset.uedit); f.hidden = !f.hidden; return; }
+  if (b.dataset.usave) {
+    const id = b.dataset.usave;
+    const ids = [...document.querySelectorAll('#uc-' + id + ' input:checked')].map(i => i.value);
+    b.disabled = true;
+    const { error } = await sb.rpc('admin_set_user', { p_user_id: id, p_full_name: b.dataset.name || null, p_role: $('ur-' + id).value, p_active: $('ua-' + id).checked, p_client_ids: ids });
+    b.disabled = false;
+    if (error) return err('u-err', cleanMsg(error));
+    return loadUsers();
+  }
+  if (b.dataset.ureset) {
+    const id = b.dataset.ureset;
+    b.disabled = true;
+    const { data, error } = await fnCall({ action: 'reset', user_id: id });
+    b.disabled = false;
+    if (error) return err('u-err', cleanMsg(error));
+    const box = $('us-' + id);
+    box.innerHTML = data.temp_password ? `الباسورد المؤقت الجديد:<b>${esc(data.temp_password)}</b><span class="muted">هيغيّره أول ما يدخل.</span>` : 'اتبعتله إيميل يختار منه باسورد جديد.';
+    box.hidden = false;
+  }
+});
+
+if (DEMO) {
+  const n = document.createElement('p');
+  n.className = 'note';
+  n.textContent = 'نسخة تجريبية: أي إيميل وباسورد، وجرّب الأكواد 6000 (متأخر 18 د) أو 6012 أو 90012 (كارت قديم وبرة البوابة) أو 6006. مفيش حاجة بتتسجّل. ودوس "مراجعة الوردية" فوق تشوف شاشة الحركة.';
+  document.querySelector('.wrap').append(n);
+}
+if (MODE === 'ops') {
+  document.title = 'التشغيل · البداية';
+  $('app-title').textContent = 'التشغيل';
+  document.querySelector('.wrap').classList.add('wide');
+}
+boot();
+</script>
+</body>
+</html>
