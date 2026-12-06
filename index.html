@@ -65,7 +65,8 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 .muted{color:var(--muted);font-size:13px}
 .row{display:flex;gap:8px}.row input{flex:1;width:auto}.row button{flex:none;width:92px}
 .tabs{display:flex;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:4px}
-.tabs button{background:transparent;color:var(--muted);padding:9px;font-size:14px;border-radius:10px}
+.tabs{overflow-x:auto;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:transparent;color:var(--muted);padding:9px 14px;font-size:14px;border-radius:10px;white-space:nowrap;flex:1 0 auto;width:auto}
 .tabs button.on{background:var(--accent-soft);color:var(--accent)}
 .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .filters label{font-size:11px}.filters select,.filters input{padding:8px 10px;font-size:14px}
@@ -104,7 +105,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 .tbl .edit input{width:auto}
 @media (min-width:900px){
   .wrap.wide{max-width:1240px;padding-inline:24px}
-  .wrap.wide .tabs{max-width:420px}
+  .wrap.wide .tabs{max-width:640px}
   .wrap.wide .filters{grid-template-columns:repeat(3,minmax(0,220px))}
   .wrap.wide .filters .f-client{grid-column:auto}
   .wrap.wide .kpis{grid-template-columns:repeat(4,minmax(0,180px))}
@@ -143,7 +144,37 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   </section>
 
   <!-- تبديل بين البصمة والحركة (للحركة والأدمن) -->
-  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="manual">حضور يدوي</button><button data-tab="users" hidden>المستخدمين</button></div>
+  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="manual">حضور يدوي</button><button data-tab="lines" hidden>الخطوط</button><button data-tab="users" hidden>المستخدمين</button></div>
+
+  <!-- الخطوط: للأدمن بس -->
+  <section class="scr" id="v-lines" hidden>
+    <div class="ptop"><span>الخطوط</span><span class="chip" id="ln-count"></span></div>
+    <div class="uform">
+      <label>العميل<select id="ln-client"></select></label>
+    </div>
+    <button class="btn2" id="ln-new">+ خط جديد</button>
+    <div class="trip" id="ln-form" hidden>
+      <div class="h"><strong id="ln-ftitle">خط جديد</strong></div>
+      <div class="uform">
+        <label>كود الخط (المطبوع على الكارت)<input id="ln-code" dir="ltr" placeholder="6019"></label>
+        <label>اسم الخط<input id="ln-name" placeholder="فاقوس"></label>
+        <label>المنطقة (اختياري)<input id="ln-region" placeholder="الشرقية"></label>
+      </div>
+      <div><div class="muted" style="margin-bottom:6px">الورديات</div><div class="chips" id="ln-shifts"></div></div>
+      <div class="uform">
+        <label>نوع العربية<select id="ln-type"><option>ميكروباص</option><option>ميني باص</option><option>ميني فان</option><option>أتوبيس</option><option>ملاكي</option></select></label>
+        <label>عدد الكراسي<input id="ln-seats" inputmode="numeric" maxlength="2" dir="ltr" placeholder="14"></label>
+        <label>النمرة (اختياري)<input id="ln-plate" placeholder="ق ب ط 4821"></label>
+        <label>المورد<input id="ln-sup" list="ln-sups" placeholder="اختار أو اكتب اسم المورد"><datalist id="ln-sups"></datalist></label>
+        <label>السواق<input id="ln-drv" placeholder="اسم السواق"></label>
+        <label>موبايل السواق (اختياري)<input id="ln-dphone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+      </div>
+      <div class="row"><button class="btn mini" id="ln-save">حفظ</button><button class="btn2 mini" id="ln-cancel">إلغاء</button></div>
+    </div>
+    <div class="err" id="ln-err" hidden></div>
+    <div class="ok" id="ln-ok" hidden></div>
+    <div class="ulist" id="ln-list"></div>
+  </section>
 
   <!-- حضور يدوي لعربية بديلة: لموظف تشغيل البداية والأدمن -->
   <section class="scr" id="v-manual" hidden>
@@ -327,7 +358,7 @@ function demoClient() {
   };
 }
 const $ = id => document.getElementById(id);
-const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess','v-manual'];
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess','v-manual','v-lines'];
 const show = v => views.forEach(x => $(x).hidden = x !== v);
 const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
 const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
@@ -375,6 +406,7 @@ async function boot() {
   }
   $('tabs').hidden = false;
   document.querySelector('#tabs [data-tab="users"]').hidden = !allowed('users');
+  document.querySelector('#tabs [data-tab="lines"]').hidden = !allowed('lines');
   go(location.hash.slice(1) || 'ops');
 }
 
@@ -621,8 +653,8 @@ function closeOps() {
   show('v-home');
 }
 // التنقل: كل تاب ليه لينك مباشر (#scan, #ops, #users)
-const TABS = { ops: openOps, users: openUsers, manual: openManual };
-function allowed(tab) { return (['ops', 'manual'].includes(tab) && ['operator', 'admin'].includes(myRole)) || (tab === 'users' && myRole === 'admin' && !DEMO); }
+const TABS = { ops: openOps, users: openUsers, manual: openManual, lines: openLines };
+function allowed(tab) { return (['ops', 'manual'].includes(tab) && ['operator', 'admin'].includes(myRole)) || (['users', 'lines'].includes(tab) && myRole === 'admin' && !DEMO); }
 function go(tab) {
   if (!allowed(tab)) tab = 'ops';
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -968,6 +1000,102 @@ $('m-go').onclick = async () => {
   $('m-reason').value = ''; $('m-default').checked = false; mfiles = []; mDrawAtt(); mPax();
   mLines();
 };
+
+// ================= الخطوط (للأدمن) =================
+let lnShifts = [], lnRows = [], lnEdit = null;
+async function openLines() {
+  document.querySelector('.wrap').classList.add('wide');
+  show('v-lines'); err('ln-err');
+  if (!$('ln-client').options.length) {
+    const cs = await api.clients();
+    $('ln-client').innerHTML = cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    const sups = (await sb.from('suppliers').select('name').eq('active', true).order('name')).data || [];
+    $('ln-sups').innerHTML = sups.map(x => `<option value="${esc(x.name)}">`).join('');
+  }
+  loadLines();
+}
+$('ln-client').onchange = () => { lnForm(false); loadLines(); };
+async function loadLines() {
+  $('ln-list').innerHTML = '<p class="muted"><span class="spin"></span></p>';
+  lnShifts = await api.shifts($('ln-client').value);
+  $('ln-shifts').innerHTML = lnShifts.map(x => `<label><input type="checkbox" value="${x.id}">${esc(x.name)} · ${String(x.arrival_time).slice(0, 5)}</label>`).join('');
+  const { data, error } = await sb.rpc('admin_list_lines', { p_client: $('ln-client').value });
+  if (error) { $('ln-list').innerHTML = ''; return err('ln-err', cleanMsg(error)); }
+  lnRows = data || [];
+  const on = lnRows.filter(l => l.active).length;
+  $('ln-count').textContent = on + ' شغال' + (lnRows.length > on ? ' · ' + (lnRows.length - on) + ' موقوف' : '');
+  $('ln-list').innerHTML = lnRows.map(lineCard).join('') || '<p class="muted">مفيش خطوط للعميل ده لسه.</p>';
+}
+function lineCard(l) {
+  const sh = lnShifts.filter(x => l.shift_ids.includes(x.id)).map(x => x.name).join('، ') || '—';
+  return `<div class="trip" style="${l.active ? '' : 'opacity:.6'}">
+    <div class="h"><strong>${esc(l.code)} · ${esc(l.name)}</strong><span class="pills">${l.active ? '<span class="p-good">شغال</span>' : '<span class="p-crit">موقوف</span>'}</span></div>
+    <div class="m">الورديات: <b>${esc(sh)}</b></div>
+    <div class="m">العربية: <b>${esc(l.vehicle_type || '—')}${l.seats ? ' · ' + l.seats + ' كرسي' : ''}</b>${l.plate ? ' · ' + esc(l.plate) : ''}</div>
+    <div class="m">السواق: <b>${esc(l.driver_name || '—')}</b>${l.driver_phone ? ' · <span dir="ltr">' + esc(l.driver_phone) + '</span>' : ''}</div>
+    <div class="m">المورد: <b>${esc(l.supplier || '—')}</b>${l.region ? ' · ' + esc(l.region) : ''}</div>
+    ${l.aliases.length ? `<div class="m">كروت قديمة بتفتحه: <b>${l.aliases.map(esc).join('، ')}</b></div>` : ''}
+    <div class="m">${l.scans ? 'عليه ' + l.scans + ' بصمة' : 'مالوش بصمات لسه'}</div>
+    <div class="row"><button class="btn2 mini" data-lnedit="${l.id}">تعديل</button>
+      <button class="btn3 mini" data-lnact="${l.id}" data-on="${l.active ? 0 : 1}">${l.active ? 'إيقاف' : 'تشغيل تاني'}</button>
+      ${l.scans ? '' : `<button class="btn3 mini" data-lndel="${l.id}" style="border-color:var(--crit);color:var(--crit)">مسح</button>`}</div>
+  </div>`;
+}
+function lnForm(open, l) {
+  lnEdit = l || null;
+  $('ln-form').hidden = !open; $('ln-new').hidden = open; err('ln-err'); $('ln-ok').hidden = true;
+  if (!open) return;
+  $('ln-ftitle').textContent = l ? 'تعديل خط ' + l.code : 'خط جديد';
+  $('ln-code').value = l ? l.code : ''; $('ln-code').disabled = !!l;
+  $('ln-name').value = l ? l.name : ''; $('ln-region').value = l && l.region || '';
+  document.querySelectorAll('#ln-shifts input').forEach(i => i.checked = l ? l.shift_ids.includes(i.value) : lnShifts.length === 1);
+  $('ln-type').value = l && l.vehicle_type || 'ميكروباص';
+  if (l && l.vehicle_type && $('ln-type').value !== l.vehicle_type) { $('ln-type').insertAdjacentHTML('beforeend', `<option>${esc(l.vehicle_type)}</option>`); $('ln-type').value = l.vehicle_type; }
+  $('ln-seats').value = l && l.seats || ''; $('ln-plate').value = l && l.plate || '';
+  $('ln-sup').value = l && l.supplier || ''; $('ln-drv').value = l && l.driver_name || ''; $('ln-dphone').value = l && l.driver_phone || '';
+  $('ln-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  (l ? $('ln-name') : $('ln-code')).focus();
+}
+$('ln-new').onclick = () => lnForm(true);
+$('ln-cancel').onclick = () => lnForm(false);
+$('ln-seats').addEventListener('input', () => { $('ln-seats').value = toDigits($('ln-seats').value); });
+$('ln-save').onclick = async () => {
+  err('ln-err');
+  const ids = [...document.querySelectorAll('#ln-shifts input:checked')].map(i => i.value);
+  $('ln-save').disabled = true;
+  const { data, error } = await sb.rpc('admin_save_line', {
+    p_line_id: lnEdit ? lnEdit.id : null, p_client: $('ln-client').value, p_code: $('ln-code').value, p_name: $('ln-name').value,
+    p_shift_ids: ids, p_vehicle_type: $('ln-type').value, p_seats: parseInt($('ln-seats').value || '0', 10), p_plate: $('ln-plate').value,
+    p_supplier: $('ln-sup').value, p_driver_name: $('ln-drv').value, p_driver_phone: $('ln-dphone').value, p_region: $('ln-region').value });
+  $('ln-save').disabled = false;
+  if (error) return err('ln-err', cleanMsg(error));
+  const wasEdit = !!lnEdit;
+  lnForm(false);
+  $('ln-ok').textContent = (wasEdit ? 'اتعدّل ✓ ' : 'اتضاف ✓ ') + data.code + ' · ' + data.name + (wasEdit ? '' : '. اطبعله كارت QR فيه اللينك: ' + SCAN_URL + '?r=' + data.code);
+  $('ln-ok').hidden = false;
+  loadLines();
+};
+$('ln-list').addEventListener('click', async e => {
+  const b = e.target.closest('[data-lnedit],[data-lnact],[data-lndel]');
+  if (!b) return;
+  err('ln-err'); $('ln-ok').hidden = true;
+  if (b.dataset.lnedit) return lnForm(true, lnRows.find(l => l.id === b.dataset.lnedit));
+  if (b.dataset.lnact) {
+    b.disabled = true;
+    const { error } = await sb.rpc('admin_set_line_active', { p_line_id: b.dataset.lnact, p_active: b.dataset.on === '1' });
+    b.disabled = false;
+    if (error) return err('ln-err', cleanMsg(error));
+    return loadLines();
+  }
+  if (b.dataset.lndel) {
+    if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'متأكد؟ دوس تاني للمسح'; return; }
+    b.disabled = true;
+    const { data, error } = await sb.rpc('admin_delete_line', { p_line_id: b.dataset.lndel });
+    if (error) { b.disabled = false; return err('ln-err', cleanMsg(error)); }
+    $('ln-ok').textContent = 'اتمسح ✓ ' + data.deleted; $('ln-ok').hidden = false;
+    loadLines();
+  }
+});
 
 if (DEMO) {
   const n = document.createElement('p');
