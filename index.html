@@ -135,6 +135,8 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
     <label>الباسورد<input id="l-pw" type="password" autocomplete="current-password" dir="ltr"></label>
     <div class="err" id="l-err" hidden></div>
     <button class="btn" id="l-go">دخول</button>
+    <button class="link" id="l-forgot">نسيت الباسورد؟</button>
+    <div class="ok" id="l-sent" hidden></div>
     <p class="muted" id="l-code" hidden></p>
   </section>
 
@@ -336,6 +338,19 @@ $('pw-go').onclick = async () => {
   $('pw-go').disabled = false;
   if (error) return err('pw-err', cleanMsg(error));
   boot();
+};
+// نسيت الباسورد: الإيميل بتوصله رسالة يختار منها باسورد جديد، ورقم الموبايل الأدمن بيعمله باسورد جديد
+$('l-forgot').onclick = async () => {
+  err('l-err'); $('l-sent').hidden = true;
+  const id = $('l-id').value.trim();
+  if (!id) { $('l-id').focus(); return err('l-err', 'اكتب إيميلك الأول، وبعدها دوس "نسيت الباسورد؟"'); }
+  if (!id.includes('@')) return err('l-err', 'لو بتدخل برقم الموبايل، كلّم مدير النظام يعملك باسورد جديد من صفحة المستخدمين');
+  $('l-forgot').disabled = true;
+  const { error } = await sb.auth.resetPasswordForEmail(id, { redirectTo: location.origin + location.pathname });
+  $('l-forgot').disabled = false;
+  if (error) return err('l-err', /rate|seconds/i.test(error.message) ? 'استنى شوية وجرّب تاني' : cleanMsg(error));
+  $('l-sent').textContent = 'لو الإيميل ده متسجّل، هتوصلك رسالة دلوقتي تختار منها باسورد جديد. بص كمان في Spam.';
+  $('l-sent').hidden = false;
 };
 $('l-pw').addEventListener('keydown', e => { if (e.key === 'Enter') $('l-go').click(); });
 $('h-out').onclick = async () => { await sb.auth.signOut(); $('who').hidden = true; $('tabs').hidden = true; $('v-users2').hidden = true; myRole = null; history.replaceState(null, '', location.pathname); show('v-login'); };
