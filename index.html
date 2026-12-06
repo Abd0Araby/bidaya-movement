@@ -120,6 +120,34 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
 .secret{background:var(--good-soft);border:1px solid var(--good);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .secret b{font-family:var(--fd);font-size:26px;letter-spacing:.12em;direction:ltr;text-align:center;color:var(--good)}
 .wrap.wide #v-login,.wrap.wide #v-pass,.wrap.wide #v-noaccess{max-width:440px;width:100%;margin-inline:auto}
+.seg{display:flex;gap:4px;background:var(--sunk);border:1px solid var(--line);border-radius:12px;padding:4px;overflow-x:auto}
+.seg button{background:transparent;color:var(--muted);padding:7px 12px;font-size:13px;border-radius:8px;white-space:nowrap;flex:1 0 auto;width:auto}
+.seg button.on{background:var(--accent-soft);color:var(--accent)}
+@media (min-width:900px){.wrap.wide #r-go{max-width:220px}.wrap.wide .rfil{grid-template-columns:repeat(3,minmax(0,220px))}.wrap.wide .seg{max-width:460px}}
+.kpis.rk{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:600px){.kpis.rk{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (min-width:900px){.wrap.wide .kpis.rk{grid-template-columns:repeat(7,minmax(0,1fr))}}
+#r-out{display:flex;flex-direction:column;gap:12px}
+#print-area{display:none}
+@media print{
+  @page{size:A4;margin:12mm 10mm}
+  html,body{background:#fff!important;color:#000!important;width:auto!important;margin:0!important;padding:0!important;overflow:visible!important}
+  body>*:not(#print-area){display:none!important}
+  #print-area{display:block!important;font-family:var(--fb);font-size:11px;color:#000;width:100%;max-width:100%;padding:0 2px;box-sizing:border-box;direction:rtl}
+  .ph{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0A1F4E;padding-bottom:8px;margin-bottom:10px}
+  .ph img{height:54px}.ph h1{font-family:var(--fd);font-size:18px;margin:0;color:#0A1F4E}.ph p{margin:2px 0 0;font-size:11px;color:#333}
+  .pk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+  .pk div{border:1px solid #bbb;border-radius:6px;padding:4px;text-align:center}.pk b{display:block;font-size:14px}.pk span{font-size:9px;color:#444}
+  .pt{width:100%;border-collapse:collapse;margin-bottom:10px}
+  .pt th,.pt td{border:1px solid #999;padding:4px 5px;text-align:right;font-size:10px;vertical-align:top}
+  .pt th{background:#E8EEF7!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pt thead{display:table-header-group}.pt tr{break-inside:avoid}
+  .pt small{display:block;color:#555;font-size:9px}
+  .pn{font-size:10px;color:#444;margin:0 0 8px}
+  .psig{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:28px;break-inside:avoid}
+  .psig div{border-top:1px solid #000;padding-top:6px;font-size:11px}
+  h2.ps{font-size:13px;margin:12px 0 6px;color:#0A1F4E}
+}
 [hidden]{display:none!important}
 .spin{display:inline-block;width:18px;height:18px;border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;animation:s .7s linear infinite;vertical-align:-3px}
 @keyframes s{to{transform:rotate(360deg)}}
@@ -144,7 +172,25 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
   </section>
 
   <!-- تبديل بين البصمة والحركة (للحركة والأدمن) -->
-  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="manual">حضور يدوي</button><button data-tab="lines" hidden>الخطوط</button><button data-tab="users" hidden>المستخدمين</button></div>
+  <div class="tabs" id="tabs" hidden><button data-tab="ops" class="on">مراجعة الوردية</button><button data-tab="manual">حضور يدوي</button><button data-tab="report">التقارير</button><button data-tab="lines" hidden>الخطوط</button><button data-tab="users" hidden>المستخدمين</button></div>
+
+  <!-- التقارير -->
+  <section class="scr" id="v-report" hidden>
+    <div class="ptop"><span>التقارير</span><span class="chip" id="r-note">من البصمات نفسها</span></div>
+    <div class="filters rfil">
+      <label>العميل<select id="r-client"></select></label>
+      <label>الخط<select id="r-line"><option value="">كل الخطوط</option></select></label>
+      <label>الوردية<select id="r-shift"><option value="">كل الورديات</option></select></label>
+    </div>
+    <div class="seg" id="r-period"><button data-p="day">يوم</button><button data-p="week">أسبوع</button><button data-p="month" class="on">شهر</button><button data-p="year">سنة</button><button data-p="range">من – إلى</button></div>
+    <div class="filters">
+      <label>من<input id="r-from" type="date"></label>
+      <label>إلى<input id="r-to" type="date"></label>
+    </div>
+    <button class="btn" id="r-go">اعرض التقرير</button>
+    <div class="err" id="r-err" hidden></div>
+    <div id="r-out"></div>
+  </section>
 
   <!-- الخطوط: للأدمن بس -->
   <section class="scr" id="v-lines" hidden>
@@ -306,6 +352,7 @@ dt{color:var(--muted);white-space:nowrap}dd{margin:0;font-weight:600;text-align:
     <button class="btn2" id="f-back">رجوع</button>
   </section>
 </div>
+<div id="print-area" aria-hidden="true"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
@@ -358,7 +405,7 @@ function demoClient() {
   };
 }
 const $ = id => document.getElementById(id);
-const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess','v-manual','v-lines'];
+const views = ['v-login','v-pass','v-home','v-wait','v-scan','v-fail','v-ops','v-users','v-noaccess','v-manual','v-lines','v-report'];
 const show = v => views.forEach(x => $(x).hidden = x !== v);
 const err = (el, msg) => { $(el).textContent = msg || ''; $(el).hidden = !msg; };
 const cleanMsg = e => (e && (e.message || e.error_description)) || 'حصلت مشكلة، جرّب تاني';
@@ -483,7 +530,7 @@ async function doScan(code) {
 function render(d) {
   scan = d;
   $('s-time').textContent = d.scanned_local;
-  $('s-date').textContent = new Date(d.report_date + 'T00:00:00').toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'numeric' });
+  $('s-date').textContent = new Date(d.report_date + 'T00:00:00').toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'numeric' });
   $('s-line').textContent = d.line.name;
   $('s-client').textContent = d.client.name;
   $('s-code').textContent = 'كود ' + d.line.code + (d.alias_used ? ' · من كارت قديم' : '');
@@ -625,6 +672,14 @@ const realApi = {
     return { report: rep, expected: exp, trips, att };
   },
   url: async path => (await sb.storage.from('attachments').createSignedUrl(path, 600)).data?.signedUrl,
+  trips: async (c, from, to, line, shift) => {
+    let q = sb.from('v_trips').select('*').eq('client_id', c).gte('report_date', from).lte('report_date', to);
+    if (line) q = q.eq('line_code', line);
+    if (shift) q = q.eq('shift_name', shift);
+    const { data, error } = await q.order('report_date').order('shift_sort').order('line_code').range(0, 19999);
+    if (error) throw error;
+    return data || [];
+  },
   close: id => sb.rpc('close_report', { p_report_id: id }),
   approve: id => sb.rpc('approve_report', { p_report_id: id }),
   adjust: (id, why, cancel, rate) => sb.rpc('adjust_penalty', { p_penalty_id: id, p_justification: why, p_cancel: cancel, p_rate: rate })
@@ -653,8 +708,8 @@ function closeOps() {
   show('v-home');
 }
 // التنقل: كل تاب ليه لينك مباشر (#scan, #ops, #users)
-const TABS = { ops: openOps, users: openUsers, manual: openManual, lines: openLines };
-function allowed(tab) { return (['ops', 'manual'].includes(tab) && ['operator', 'admin'].includes(myRole)) || (['users', 'lines'].includes(tab) && myRole === 'admin' && !DEMO); }
+const TABS = { ops: openOps, users: openUsers, manual: openManual, lines: openLines, report: openReport };
+function allowed(tab) { return (['ops', 'manual', 'report'].includes(tab) && ['operator', 'admin'].includes(myRole)) || (['users', 'lines'].includes(tab) && myRole === 'admin' && !DEMO); }
 function go(tab) {
   if (!allowed(tab)) tab = 'ops';
   document.querySelectorAll('#tabs [data-tab]').forEach(b => b.classList.toggle('on', b.dataset.tab === tab));
@@ -702,7 +757,7 @@ function drawBoard() {
   $('o-hint').textContent = !report ? 'أول بصمة على الوردية دي هتفتح تقريرها.'
     : st === 'open' ? 'لما تقفل الوردية، أي خط ماوصلش بيتسجّل غياب بخصمه. ولو عربية وصلت بعد كده وقبل الاعتماد، الغياب بيتحوّل لوصول.'
     : st === 'closed' || st === 'in_review' ? 'راجع الخصومات، وعدّل أو الغي أي خصم بمبرر، وبعدها اعتمد. بعد الاعتماد التقرير بيظهر للعميل.'
-    : 'التقرير ده اتعتمد' + (report.approved_at ? ' ' + new Date(report.approved_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '') + '، وأي تعديل بعد كده بيبقى عن طريق اعتراض.';
+    : 'التقرير ده اتعتمد' + (report.approved_at ? ' ' + new Date(report.approved_at).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' }) : '') + '، وأي تعديل بعد كده بيبقى عن طريق اعتراض.';
 }
 // الكمبيوتر: جدول، كل خط في صف
 const isDesk = matchMedia('(min-width: 900px)');
@@ -820,6 +875,27 @@ function demoApi() {
     board: async (c, sh) => sh !== 'sh1' ? { report: null, expected: lines.map(l => ({ code: l[0], name: l[1] })), trips: [], att: [] }
       : { report: st.report, expected: lines.map(l => ({ code: l[0], name: l[1] })), trips: mk(), att: [{ scan_id: 's6000', kind: 'photo', storage_path: 'x' }, { scan_id: 's6012', kind: 'video', storage_path: 'y' }] },
     url: async () => null,
+    trips: async (c, from, to, line, shift) => {
+      const out = []; let seed = 7; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      for (let d = new Date(from + 'T00:00:00Z'); d <= new Date(to + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1)) {
+        if (d.getUTCDay() === 5) continue;   // الجمعة إجازة
+        const day = d.toISOString().slice(0, 10);
+        lines.forEach(l => {
+          if ((line && l[0] !== line) || (shift && shift !== 'الأولى')) return;
+          const r = rnd(), absent = r > 0.97, dl = absent ? null : r > 0.85 ? Math.round(6 + rnd() * 70) : Math.round(rnd() * 5);
+          const p = absent ? ['غياب', 100] : dl > 30 ? ['تأخير كبير', 50] : dl > 15 ? ['تأخير متوسط', 25] : dl > 5 ? ['تأخير بسيط', 10] : null;
+          const pax = absent ? null : Math.round(l[3] * (0.55 + rnd() * 0.45));
+          out.push({ report_date: day, report_status: day < cairoToday() ? 'approved' : 'open', shift_name: 'الأولى', shift_sort: 1, scheduled_local: '07:00',
+            line_code: l[0], line_name: l[1], driver_name: l[4], vehicle_label: l[2] + ' · ' + l[3] + ' كرسي', seats: l[3], method: absent ? 'absent' : 'qr',
+            arrived_local: absent ? null : '07:' + String(Math.min(59, dl)).padStart(2, '0') + ':12', delay_min: dl, passengers: pax,
+            occupancy_pct: pax == null ? null : Math.round(100 * pax / l[3]), location_status: absent ? null : 'inside', distance_m: 40,
+            reason: p && !absent ? ['زحمة على الطريق', 'عطل في العربية', 'تأخير السواق'][Math.floor(rnd() * 3)] : null,
+            penalty_label: p && p[0], penalty_kind: p && 'percent', penalty_rate: p && p[1], penalty_amount: p ? p[1] * 12 : null,
+            penalty_status: p ? (rnd() > 0.9 ? 'cancelled' : 'approved') : null });
+        });
+      }
+      return out;
+    },
     close: () => { st.report.status = 'closed'; return ok({ absent: 3 }); },
     approve: () => { st.report.status = 'approved'; Object.values(st.pen).forEach(v => { if (v.status === 'calculated') v.status = 'approved'; }); return ok({ unconfirmed_scans: 0 }); },
     adjust: (id, why, cancel, rate) => { st.pen[id] = { why, status: cancel ? 'cancelled' : 'calculated', rate: cancel ? undefined : rate }; return ok({}); }
@@ -853,7 +929,7 @@ async function loadUsers() {
 function userCard(u) {
   const st = !u.active ? '<span class="p-crit">موقوف</span>' : u.invited ? '<span class="p-warn">الدعوة لسه ماتقبلتش</span>'
     : u.must_change ? '<span class="p-warn">لسه ماغيّرش الباسورد المؤقت</span>' : '<span class="p-good">مفعّل</span>';
-  const last = u.last_sign_in_at ? 'آخر دخول ' + new Date(u.last_sign_in_at).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : 'مادخلش لسه';
+  const last = u.last_sign_in_at ? 'آخر دخول ' + new Date(u.last_sign_in_at).toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' }) : 'مادخلش لسه';
   const me = u.id === myId;
   return `<div class="trip" data-u="${u.id}">
     <div class="h"><strong>${esc(u.full_name || '—')}${me ? ' (إنت)' : ''}</strong><span class="pills">${st}</span></div>
@@ -1096,6 +1172,230 @@ $('ln-list').addEventListener('click', async e => {
     loadLines();
   }
 });
+
+// ================= التقارير =================
+let rPeriod = 'month';
+const ymd = d => d.toISOString().slice(0, 10);
+function setPeriod(p) {
+  rPeriod = p;
+  document.querySelectorAll('#r-period button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  const t = new Date(cairoToday() + 'T00:00:00Z'); let f = new Date(t);
+  if (p === 'week') f.setUTCDate(t.getUTCDate() - 6);
+  if (p === 'month') f = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), 1));
+  if (p === 'year') f = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+  if (p !== 'range') { $('r-from').value = ymd(f); $('r-to').value = ymd(t); }
+  $('r-from').disabled = $('r-to').disabled = p !== 'range' && p !== 'day';
+  if (p === 'day') { $('r-to').disabled = true; }
+}
+document.querySelectorAll('#r-period button').forEach(b => b.onclick = () => setPeriod(b.dataset.p));
+$('r-from').onchange = () => { if (rPeriod === 'day') $('r-to').value = $('r-from').value; };
+async function openReport() {
+  document.querySelector('.wrap').classList.add('wide');
+  show('v-report'); err('r-err');
+  if (!$('r-client').options.length) {
+    const cs = await api.clients();
+    $('r-client').innerHTML = cs.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
+    setPeriod('month');
+    await rFilters();
+  }
+}
+async function rFilters() {
+  const c = $('r-client').value;
+  const ss = await api.shifts(c);
+  $('r-shift').innerHTML = '<option value="">كل الورديات</option>' + ss.map(x => `<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('');
+  const ls = DEMO ? [] : ((await sb.from('lines').select('code,name').eq('client_id', c).order('code')).data || []);
+  $('r-line').innerHTML = '<option value="">كل الخطوط</option>' + ls.map(l => `<option value="${esc(l.code)}">${esc(l.code)} · ${esc(l.name)}</option>`).join('');
+}
+$('r-client').onchange = rFilters;
+let rRows = [];
+function rStats(rows) {
+  const st = { due: rows.length, trips: 0, onTime: 0, late: 0, absent: 0, manual: 0, delayMin: 0, penN: 0, penAmt: 0, penNoAmt: 0, occ: [], open: new Set() };
+  rows.forEach(t => {
+    if (!['approved', 'disputed', 'matched'].includes(t.report_status)) st.open.add(t.report_date + ' ' + t.shift_name);
+    if (t.method === 'absent') st.absent++;
+    else {
+      st.trips++; if (t.method === 'manual') st.manual++;
+      if (t.penalty_label && t.penalty_status !== 'cancelled') { st.late++; st.delayMin += t.delay_min || 0; } else st.onTime++;
+      if (t.occupancy_pct != null) st.occ.push(+t.occupancy_pct);
+    }
+    if (t.penalty_label && t.penalty_status !== 'cancelled') { st.penN++; if (t.penalty_amount != null) st.penAmt += +t.penalty_amount; else st.penNoAmt++; }
+  });
+  st.punct = st.due ? Math.round(1000 * st.onTime / st.due) / 10 : 0;
+  st.occAvg = st.occ.length ? Math.round(st.occ.reduce((a, b) => a + b, 0) / st.occ.length) : null;
+  return st;
+}
+const num = n => Number(n).toLocaleString('en-US');
+async function rLoad() {
+  err('r-err');
+  const from = $('r-from').value, to = $('r-to').value;
+  if (!from || !to || from > to) return err('r-err', 'اختار الفترة صح');
+  $('r-out').innerHTML = '<p class="muted"><span class="spin"></span> بنجمع التقرير...</p>';
+  try { rRows = await api.trips($('r-client').value, from, to, $('r-line').value, $('r-shift').value); }
+  catch (e) { $('r-out').innerHTML = ''; return err('r-err', cleanMsg(e)); }
+  rDraw();
+}
+$('r-go').onclick = rLoad;
+function rDraw() {
+  if (!rRows.length) { $('r-out').innerHTML = '<p class="muted">مفيش بصمات في الفترة دي.</p>'; return; }
+  const st = rStats(rRows);
+  $('r-out').innerHTML = `
+    <div class="kpis rk">
+      <div><b>${num(st.trips)}</b><span>رحلة وصلت${st.manual ? ' · ' + st.manual + ' يدوي' : ''}</span></div>
+      <div class="k-good"><b>${st.punct}%</b><span>الالتزام بالمواعيد</span></div>
+      <div class="k-warn"><b>${num(st.late)}</b><span>رحلة متأخرة</span></div>
+      <div class="k-crit"><b>${num(st.absent)}</b><span>غياب</span></div>
+      <div><b style="font-size:17px">${st.delayMin ? fmtDelay(st.delayMin) : '0'}</b><span>إجمالي التأخير</span></div>
+      <div><b>${num(st.penN)}</b><span>خصم${st.penAmt ? ' · ' + num(st.penAmt) + ' ج' : ''}${st.penNoAmt ? ' · ' + st.penNoAmt + ' من غير سعر' : ''}</span></div>
+      <div><b>${st.occAvg == null ? '—' : st.occAvg + '%'}</b><span>متوسط الإشغال</span></div>
+    </div>
+    <div class="row rbtns"><button class="btn2 mini" id="r-print">طباعة / PDF</button><button class="btn2 mini" id="r-xlsx">تصدير Excel</button></div>
+    ${st.open.size ? `<p class="note" style="margin:0">فيه ${st.open.size} وردية في الفترة دي لسه مااتعتمدتش، وأرقامها ممكن تتغيّر.</p>` : ''}
+    <div id="r-lines"></div>`;
+  rLines();
+}
+// جدول لكل خط، ولما تدوس على خط تشوف رحلاته يوم بيوم
+let rOpen = null;
+function rByLine() {
+  const g = {};
+  rRows.forEach(t => { (g[t.line_code] = g[t.line_code] || { code: t.line_code, name: t.line_name, driver: t.driver_name, rows: [] }).rows.push(t); if (t.driver_name) g[t.line_code].driver = t.driver_name; });
+  return Object.values(g).map(x => Object.assign(x, { st: rStats(x.rows) })).sort((a, b) => b.st.late + b.st.absent - (a.st.late + a.st.absent) || a.code.localeCompare(b.code));
+}
+function rDay(t) {
+  const d = new Date(t.report_date + 'T00:00:00').toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'short', day: 'numeric', month: 'numeric' });
+  const state = t.method === 'absent' ? '<span class="p-crit">غياب</span>' : t.penalty_label && t.penalty_status !== 'cancelled' ? `<span class="p-warn">متأخر ${fmtDelay(t.delay_min)}</span>` : '<span class="p-good">في الميعاد</span>';
+  const pen = t.penalty_label ? `${esc(t.penalty_label)} ${t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج'}${t.penalty_status === 'cancelled' ? ' (ملغي)' : ''}` : '—';
+  return { d, state, pen };
+}
+function rLines() {
+  const L = rByLine(), desk = isDesk.matches;
+  if (desk) {
+    $('r-lines').innerHTML = `<div class="tbl"><table style="min-width:0"><thead><tr>${['الخط', 'السواق', 'الرحلات', 'متأخرة', 'غياب', 'التأخير', 'الخصومات', 'الإشغال', 'الالتزام'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+      L.map(x => `<tr class="${x.st.absent ? 'abs' : x.st.late ? 'late' : ''}" data-rline="${esc(x.code)}" style="cursor:pointer">
+        <td><b>${esc(x.code)}</b><small>${esc(x.name)}</small></td><td>${esc(x.driver || '—')}</td>
+        <td class="n">${x.st.trips}</td><td class="n">${x.st.late || '—'}</td><td class="n">${x.st.absent || '—'}</td>
+        <td class="n">${x.st.delayMin ? fmtDelay(x.st.delayMin) : '—'}</td>
+        <td class="n">${x.st.penN ? x.st.penN + (x.st.penAmt ? '<small>' + num(x.st.penAmt) + ' ج</small>' : '') : '—'}</td>
+        <td class="n">${x.st.occAvg == null ? '—' : x.st.occAvg + '%'}</td><td class="n"><b>${x.st.punct}%</b></td></tr>` +
+        (rOpen === x.code ? `<tr class="erow"><td colspan="9">${rDetail(x)}</td></tr>` : '')).join('') + '</tbody></table></div>';
+  } else {
+    $('r-lines').innerHTML = '<div class="list">' + L.map(x => `<div class="trip" data-rline="${esc(x.code)}" style="cursor:pointer">
+      <div class="h"><strong>${esc(x.code)} · ${esc(x.name)}</strong><span class="pills"><span class="${x.st.punct >= 95 ? 'p-good' : x.st.punct >= 85 ? 'p-warn' : 'p-crit'}">${x.st.punct}%</span></span></div>
+      <div class="m">${esc(x.driver || '')}</div>
+      <div class="m">رحلات <b>${x.st.trips}</b> · متأخرة <b>${x.st.late}</b> · غياب <b>${x.st.absent}</b>${x.st.delayMin ? ' · تأخير <b>' + fmtDelay(x.st.delayMin) + '</b>' : ''}</div>
+      <div class="m">خصومات <b>${x.st.penN}</b>${x.st.penAmt ? ' (' + num(x.st.penAmt) + ' ج)' : ''} · إشغال <b>${x.st.occAvg == null ? '—' : x.st.occAvg + '%'}</b></div>
+      ${rOpen === x.code ? rDetail(x) : '<div class="m" style="color:var(--accent)">دوس تشوف الرحلات يوم بيوم</div>'}</div>`).join('') + '</div>';
+  }
+}
+function rDetail(x) {
+  return `<div class="tbl" style="margin-top:6px"><table style="min-width:560px"><thead><tr>${['اليوم', 'الوردية', 'الوصول', 'الحالة', 'الخصم', 'الركاب', 'السبب'].map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>` +
+    x.rows.map(t => { const r = rDay(t); return `<tr><td class="n">${r.d}</td><td>${esc(t.shift_name)}</td><td class="n">${esc(t.arrived_local || '—')}${t.method === 'manual' ? '<small>يدوي</small>' : ''}</td><td><span class="pills">${r.state}</span></td><td>${r.pen}</td><td class="n">${t.passengers == null ? '—' : t.passengers + '/' + (t.seats || '')}</td><td>${esc([t.reason, t.note].filter(Boolean).join(' · ') || '—')}</td></tr>`; }).join('') +
+    '</tbody></table></div>';
+}
+$('r-out').addEventListener('click', e => { const r = e.target.closest('[data-rline]'); if (!r || e.target.closest('.tbl tbody tr:not([data-rline])')) return; rOpen = rOpen === r.dataset.rline ? null : r.dataset.rline; rLines(); });
+isDesk.addEventListener('change', () => { if (rRows.length && !$('v-report').hidden) rLines(); });
+// ================= الطباعة / PDF =================
+function rTitle() {
+  const c = $('r-client').selectedOptions[0]?.textContent || '';
+  const per = $('r-from').value === $('r-to').value ? $('r-from').value : 'من ' + $('r-from').value + ' إلى ' + $('r-to').value;
+  const ext = [$('r-line').value ? 'خط ' + $('r-line').selectedOptions[0].textContent : '', $('r-shift').value ? 'الوردية ' + $('r-shift').value : ''].filter(Boolean).join(' · ');
+  return { c, per, ext };
+}
+function rPrint() {
+  const st = rStats(rRows), L = rByLine(), h = rTitle();
+  const logo = document.querySelector('.logo img').src;
+  const now = new Date().toLocaleString('ar-EG-u-nu-latn', { dateStyle: 'short', timeStyle: 'short' });
+  const det = rOpen ? L.find(x => x.code === rOpen) : (L.length === 1 ? L[0] : null);
+  $('print-area').innerHTML = `
+    <div class="ph"><div><h1>تقرير الحركة · ${esc(h.c)}</h1><p>${esc(h.per)}${h.ext ? ' · ' + esc(h.ext) : ''}</p><p>اتطبع ${esc(now)}</p></div><img src="${logo}" alt="البداية لخدمات النقل"></div>
+    ${st.open.size ? `<p class="pn">ملحوظة: فيه ${st.open.size} وردية في الفترة دي لسه مااتعتمدتش.</p>` : ''}
+    <div class="pk">
+      <div><b>${num(st.trips)}</b><span>رحلة وصلت</span></div><div><b>${st.punct}%</b><span>الالتزام بالمواعيد</span></div>
+      <div><b>${num(st.late)}</b><span>رحلة متأخرة</span></div><div><b>${num(st.absent)}</b><span>غياب</span></div>
+      <div><b>${st.delayMin ? fmtDelay(st.delayMin) : '0'}</b><span>إجمالي التأخير</span></div>
+      <div><b>${num(st.penN)}</b><span>خصم${st.penAmt ? ' · ' + num(st.penAmt) + ' ج' : ''}</span></div>
+      <div><b>${st.occAvg == null ? '—' : st.occAvg + '%'}</b><span>متوسط الإشغال</span></div></div>
+    <table class="pt"><thead><tr>${['الخط', 'السواق', 'الرحلات', 'متأخرة', 'غياب', 'التأخير', 'الخصومات', 'الإشغال', 'الالتزام'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>` +
+    L.map(x => `<tr><td><b>${esc(x.code)}</b><small>${esc(x.name)}</small></td><td>${esc(x.driver || '—')}</td><td>${x.st.trips}</td><td>${x.st.late || '—'}</td><td>${x.st.absent || '—'}</td><td>${x.st.delayMin ? fmtDelay(x.st.delayMin) : '—'}</td><td>${x.st.penN || '—'}${x.st.penAmt ? '<small>' + num(x.st.penAmt) + ' ج</small>' : ''}</td><td>${x.st.occAvg == null ? '—' : x.st.occAvg + '%'}</td><td>${x.st.punct}%</td></tr>`).join('') +
+    `</tbody></table>
+    ${det ? `<h2 class="ps">رحلات ${esc(det.code)} · ${esc(det.name)} يوم بيوم</h2><table class="pt"><thead><tr>${['اليوم', 'الوردية', 'الوصول', 'الحالة', 'الخصم', 'الركاب', 'السبب'].map(x => `<th>${x}</th>`).join('')}</tr></thead><tbody>` +
+      det.rows.map(t => { const r = rDay(t); return `<tr><td>${r.d}</td><td>${esc(t.shift_name)}</td><td>${esc(t.arrived_local || '—')}${t.method === 'manual' ? '<small>يدوي · عربية بديلة</small>' : ''}</td><td>${r.state.replace(/<[^>]+>/g, '')}</td><td>${r.pen}</td><td>${t.passengers == null ? '—' : t.passengers + '/' + (t.seats || '')}</td><td>${esc([t.reason, t.note].filter(Boolean).join(' · ') || '—')}</td></tr>`; }).join('') + '</tbody></table>' : ''}
+    <div class="psig"><div>توقيع مسئول الحركة لدى العميل</div><div>توقيع موظف التشغيل · البداية</div></div>`;
+  window.print();
+}
+$('r-out').addEventListener('click', e => { if (e.target.id === 'r-print') { e.stopPropagation(); rPrint(); } });
+// ================= تصدير Excel (من غير مكتبات برة) =================
+const XL = (() => {
+  const T = new Uint32Array(256).map((_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
+  const crc = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = T[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+  const enc = new TextEncoder();
+  function zip(files) {
+    const parts = [], cen = []; let off = 0;
+    files.forEach(f => {
+      const name = enc.encode(f.name), data = enc.encode(f.data), c = crc(data);
+      const h = new DataView(new ArrayBuffer(30));
+      h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+      h.setUint32(14, c, true); h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+      parts.push(new Uint8Array(h.buffer), name, data);
+      const d = new DataView(new ArrayBuffer(46));
+      d.setUint32(0, 0x02014b50, true); d.setUint16(4, 20, true); d.setUint16(6, 20, true); d.setUint16(8, 0x0800, true);
+      d.setUint32(16, c, true); d.setUint32(20, data.length, true); d.setUint32(24, data.length, true); d.setUint16(28, name.length, true); d.setUint32(42, off, true);
+      cen.push(new Uint8Array(d.buffer), name);
+      off += 30 + name.length + data.length;
+    });
+    const csize = cen.reduce((a, b) => a + b.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csize, true); e.setUint32(16, off, true);
+    return new Blob([...parts, ...cen, new Uint8Array(e.buffer)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+  const x = v => String(v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+  const col = i => { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
+  function sheet(rows, widths) {
+    const cols = widths ? '<cols>' + widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join('') + '</cols>' : '';
+    const data = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
+      const ref = col(ci) + (ri + 1), st = ri === 0 ? ' s="1"' : '';
+      if (v === null || v === undefined || v === '') return `<c r="${ref}"${st}/>`;
+      if (typeof v === 'number' && isFinite(v)) return `<c r="${ref}"${st}><v>${v}</v></c>`;
+      return `<c r="${ref}"${st} t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+    }).join('') + '</row>').join('');
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView rightToLeft="1" workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>${cols}<sheetData>${data}</sheetData></worksheet>`;
+  }
+  return function book(sheets) {
+    const files = [
+      { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' + sheets.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join('') + '</Types>' },
+      { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>' },
+      { name: 'xl/workbook.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + sheets.map((sh, i) => `<sheet name="${x(sh.name)}" sheetId="${i + 1}" r:id="rId${i + 1}"/>`).join('') + '</sheets></workbook>' },
+      { name: 'xl/_rels/workbook.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + sheets.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join('') + `<Relationship Id="rId${sheets.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>` },
+      { name: 'xl/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0A1F4E"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>' },
+      ...sheets.map((sh, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: sheet(sh.rows, sh.widths) }))
+    ];
+    return zip(files);
+  };
+})();
+const METHOD_AR = { qr: 'QR', manual: 'يدوي · عربية بديلة', absent: 'غياب' };
+function rExcelBook() {
+  const st = rStats(rRows), L = rByLine(), h = rTitle();
+  const summary = [['البند', 'القيمة'], ['العميل', h.c], ['الفترة', h.per], ['الفلتر', h.ext || 'كل الخطوط والورديات'],
+    ['رحلات وصلت', st.trips], ['منها يدوي', st.manual], ['الالتزام بالمواعيد %', st.punct], ['رحلات متأخرة', st.late], ['غياب', st.absent],
+    ['إجمالي التأخير (دقيقة)', st.delayMin], ['إجمالي التأخير', st.delayMin ? fmtDelay(st.delayMin) : '0'], ['عدد الخصومات', st.penN],
+    ['مبلغ الخصومات (ج)', st.penAmt], ['خصومات من غير سعر يوم', st.penNoAmt], ['متوسط الإشغال %', st.occAvg ?? ''], ['ورديات لسه مااتعتمدتش', st.open.size]];
+  const lines = [['الكود', 'الخط', 'السواق', 'الرحلات', 'متأخرة', 'غياب', 'التأخير (دقيقة)', 'التأخير', 'عدد الخصومات', 'مبلغ الخصومات (ج)', 'الإشغال %', 'الالتزام %']]
+    .concat(L.map(x => [x.code, x.name, x.driver || '', x.st.trips, x.st.late, x.st.absent, x.st.delayMin, x.st.delayMin ? fmtDelay(x.st.delayMin) : '', x.st.penN, x.st.penAmt, x.st.occAvg ?? '', x.st.punct]));
+  const trips = [['اليوم', 'الوردية', 'الميعاد', 'الكود', 'الخط', 'السواق', 'العربية', 'الطريقة', 'الوصول', 'التأخير (دقيقة)', 'الخصم', 'النسبة/المبلغ', 'مبلغ الخصم (ج)', 'حالة الخصم', 'الركاب', 'الكراسي', 'الإشغال %', 'الموقع', 'المسافة (م)', 'السبب', 'ملحوظة', 'حالة التقرير']]
+    .concat(rRows.map(t => [t.report_date, t.shift_name, t.scheduled_local || '', t.line_code, t.line_name, t.driver_name || '', t.vehicle_label || '', METHOD_AR[t.method] || t.method,
+      t.arrived_local || '', t.delay_min ?? '', t.penalty_label || '', t.penalty_label ? (t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج') : '',
+      t.penalty_amount == null ? '' : +t.penalty_amount, t.penalty_status ? PSTATUS[t.penalty_status] : '', t.passengers ?? '', t.seats ?? '', t.occupancy_pct == null ? '' : +t.occupancy_pct,
+      LOC[t.location_status] || '', t.distance_m ?? '', t.reason || '', t.note || '', STATUS[t.report_status] || t.report_status]));
+  return XL([{ name: 'ملخص', rows: summary, widths: [28, 34] },
+             { name: 'الخطوط', rows: lines, widths: [8, 24, 26, 9, 9, 8, 14, 18, 12, 16, 10, 10] },
+             { name: 'كل الرحلات', rows: trips, widths: [11, 9, 8, 8, 22, 24, 22, 16, 10, 12, 14, 12, 12, 12, 8, 8, 9, 12, 10, 22, 26, 22] }]);
+}
+function rExcel() {
+  const h = rTitle(), blob = rExcelBook();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `تقرير الحركة - ${h.c} - ${$('r-from').value}${$('r-from').value === $('r-to').value ? '' : ' إلى ' + $('r-to').value}.xlsx`;
+  document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$('r-out').addEventListener('click', e => { if (e.target.id === 'r-xlsx') { e.stopPropagation(); rExcel(); } });
 
 if (DEMO) {
   const n = document.createElement('p');
