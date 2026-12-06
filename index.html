@@ -429,7 +429,7 @@ function render(d) {
   if (d.line.length_km) det.push(['طول الخط', d.line.length_km + ' كم']);
   $('s-det').innerHTML = det.map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join('');
   const pills = [];
-  pills.push(d.delay_min > 0 ? `<span class="${d.penalty ? 'p-warn' : 'p-mut'}">متأخر ${d.delay_min} دقيقة${d.penalty ? ' · ' + esc(d.penalty.label) : ''}</span>` : '<span class="p-good">في الميعاد</span>');
+  pills.push(d.delay_min > 0 ? `<span class="${d.penalty ? 'p-warn' : 'p-mut'}">متأخر ${fmtDelay(d.delay_min)}${d.penalty ? ' · ' + esc(d.penalty.label) : ''}</span>` : '<span class="p-good">في الميعاد</span>');
   const loc = { inside: ['p-good', 'عند البوابة · ' + d.distance_m + ' م'], outside: ['p-crit', 'برة البوابة · ' + d.distance_m + ' م'],
                 no_location: ['p-warn', 'الموقع مش متاح'], site_not_set: ['p-mut', 'موقع البوابة لسه مش متحدد'] }[d.location_status];
   if (loc) pills.push(`<span class="${loc[0]}">${loc[1]}</span>`);
@@ -446,6 +446,15 @@ function render(d) {
   $('s-form').hidden = locked; $('s-done').hidden = true;
   $('s-save').textContent = d.confirmed ? 'حفظ التعديل' : 'تسجيل البصمة';
   show('v-scan');
+}
+// التأخير: أقل من ساعة بالدقايق، وأكتر من ساعة "ساعة و15 دقيقة"
+function fmtDelay(m) {
+  m = Math.max(0, Math.round(m || 0));
+  const mins = n => n === 1 ? 'دقيقة' : n === 2 ? 'دقيقتين' : n <= 10 ? n + ' دقايق' : n + ' دقيقة';
+  const hrs = n => n === 1 ? 'ساعة' : n === 2 ? 'ساعتين' : n <= 10 ? n + ' ساعات' : n + ' ساعة';
+  if (m < 60) return mins(m);
+  const h = Math.floor(m / 60), r = m % 60;
+  return hrs(h) + (r ? ' و' + mins(r) : '');
 }
 function esc(s) { return String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]); }
 const toDigits = s => String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9]/g, '');
@@ -640,7 +649,7 @@ function tripTable(rows, att, locked) {
     const a = att.filter(x => t && x.scan_id === t.scan_id);
     let pill = '<span class="p-mut">لسه ماوصلتش</span>', cls = '';
     if (t && t.method === 'absent') { pill = '<span class="p-crit">غياب</span>'; cls = 'abs'; }
-    else if (t) { pill = t.penalty_id ? `<span class="p-warn">متأخر ${t.delay_min} د</span>` : '<span class="p-good">في الميعاد</span>'; if (t.penalty_id) cls = 'late'; }
+    else if (t) { pill = t.penalty_id ? `<span class="p-warn">متأخر ${fmtDelay(t.delay_min)}</span>` : '<span class="p-good">في الميعاد</span>'; if (t.penalty_id) cls = 'late'; }
     if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
     const live = t && t.method !== 'absent';
     const pen = t && t.penalty_id ? `${esc(t.penalty_label)} <b>${t.penalty_kind === 'percent' ? t.penalty_rate + '%' : t.penalty_rate + ' ج'}</b>${t.penalty_amount != null ? '<small>' + t.penalty_amount + ' ج</small>' : ''}<small>${PSTATUS[t.penalty_status] || ''}${t.penalty_justification ? ' · ' + esc(t.penalty_justification) : ''}</small>` : '—';
@@ -669,7 +678,7 @@ function rank(t) { return !t ? 2 : t.method === 'absent' ? 1 : t.penalty_id ? 0 
 function tripCard(l, t, att, locked) {
   let pill = '<span class="p-mut">لسه ماوصلتش</span>', meta = '', why = '', edit = '', files = '';
   if (t && t.method === 'absent') pill = '<span class="p-crit">غياب</span>';
-  else if (t) pill = t.penalty_id ? `<span class="p-warn">متأخر ${t.delay_min} د</span>` : '<span class="p-good">في الميعاد</span>';
+  else if (t) pill = t.penalty_id ? `<span class="p-warn">متأخر ${fmtDelay(t.delay_min)}</span>` : '<span class="p-good">في الميعاد</span>';
   if (t && t.location_status === 'outside') pill = '<span class="p-crit">برة البوابة</span>' + pill;
   if (t && t.method !== 'absent') {
     const loc = LOC[t.location_status] ? ' · ' + LOC[t.location_status] + (t.distance_m != null ? ' ' + t.distance_m + ' م' : '') : '';
